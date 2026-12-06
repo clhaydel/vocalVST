@@ -9,7 +9,7 @@ membranes. Little of it is plain clipping.
 
 - **Format:** VST3 (JUCE 8.0.9, C++20, CMake). Mono or stereo in → stereo out, 44.1–192 kHz.
 - **Version:** see [CHANGELOG.md](CHANGELOG.md) for what changed in each release and how versions are numbered.
-- **Chain:** 8 drag-to-reorder slots (any module, duplicates allowed) + 6 splitter send slots.
+- **Chain:** 6 drag-to-reorder slots (any module, duplicates allowed) + 6 splitter send slots.
 - **Static by design:** no LFOs, drift or accumulating state. Everything is input-reactive or seeded-deterministic,
   so the same input and settings give bit-identical output (covered by tests).
 
@@ -114,7 +114,7 @@ User presets are saved as `.hvx` files under `~/.config/Static Ruin/Harsh Vox/Pr
   - stereo vs mono input mode (L/R kept apart, dual-mono identical to mono), Saliva clicks-only output
 - **pluginval:** strictness 8, SUCCESS.
 - **CPU** (Intel N100, 48 kHz / 128): analysis + global 3.5%, single modules +0.1 to +1.5% each,
-  every module active (8 slots + sends) ≈ 11% of one core.
+  every module active (8 slots + sends, measured before v0.5 cut the chain to 6) ≈ 11% of one core.
 
 ## Design notes and deviations
 
@@ -143,7 +143,6 @@ User presets are saved as `.hvx` files under `~/.config/Static Ruin/Harsh Vox/Pr
 The panel is styled as field hardware: slate-blue enamel plates screwed to a frame, cream knurled
 knobs, a black Seed dial, bat toggles, jewel lamps, cream VU meters, a steel nameplate, a backlit
 PROGRAM LCD, plug-in module units with blanking plates over empty bays, and green-phosphor CRT scopes.
-A dark title bar across the top holds the preset selector and icon buttons.
 
 - **Fixed layout, scaled as one piece.** The panel is laid out at 1220 x 760 and scales proportionally
   (fixed aspect ratio) from **900 x 561** up to 2440 x 1520.
@@ -155,12 +154,13 @@ A dark title bar across the top holds the preset selector and icon buttons.
   0.3 s at 2x, multi-threaded.
 - **Using it.**
   - Click a vacant bay or turn the **MODULE** selector to fit a unit.
+  - Each unit shows its key controls and a lit **PWR** button; mix, output and the full parameter set
+    are in the selected-module section below the chain.
   - Drag a unit's name plate to reorder; click the name plate to change the module.
   - The **MOD VIEW** switch shows the modulation matrix in the lower section.
-  - Click the **PROGRAM** window, the title-bar preset field or the menu icon for presets, save, load and
-    export. PREV / NEXT (or the title-bar arrows) step through the factory presets.
-  - Title-bar icons: save a user preset, reset to Init (asks first), roll a new random Seed, the bell
-    lights while the output limiter is working, menu, and About.
+  - Click the **PROGRAM** window for the preset menu: factory and user presets, load / save, reset to
+    Init (asks first), roll a random Seed, export as code, and About. PREV / NEXT step through the
+    factory presets; STORE saves a user preset.
 
 ## Fonts and textures
 

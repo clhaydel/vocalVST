@@ -179,7 +179,7 @@ juce::String exportPresetCode (HarshVoxProcessor& p, const juce::String& name)
     for (int s = 0; s < kNumSlots; ++s)
     {
         const int t = p.slotType (s);
-        if (t <= 0) continue;
+        if (t <= 0 || isRetiredSlot (s)) continue;
         const auto& specs = moduleInfo (t).params;
         juce::String line;
         line << "        b.slot (" << s << ", MT::" << typeEnumName (t) << ")";
@@ -205,7 +205,7 @@ juce::String exportPresetCode (HarshVoxProcessor& p, const juce::String& name)
             }
             line << ".capture ({ " << fs << " }, { " << bs << " })";
         }
-        if (s >= kMainSlots) line << ";   // send " << slotLabel (s) << "\n";
+        if (isSendSlot (s)) line << ";   // send " << slotLabel (s) << "\n";
         else line << ";\n";
         o << line;
     }

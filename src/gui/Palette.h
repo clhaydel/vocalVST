@@ -16,7 +16,6 @@ inline const juce::Colour amber    { 0xffffa51a };
 inline const juce::Colour green    { 0xff4cd964 };
 inline const juce::Colour phosphor { 0xff5cf08c };
 inline const juce::Colour black    { 0xff111214 };
-inline const juce::Colour header   { 0xff232323 };
 
 // popup menus / dialogs (kept dark for legibility)
 inline const juce::Colour menuBg   { 0xff1f232a };

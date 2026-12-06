@@ -389,87 +389,39 @@ void VuMeter::paint (juce::Graphics& g)
     mil::vuMeter (g, area.translated ((float) -getX(), (float) -getY()), needle, name);
 }
 //==============================================================================
-void IconButton::paintButton (juce::Graphics& g, bool over, bool down)
+LitButton::LitButton (HarshVoxProcessor& p, int paramIndex, juce::Colour c, float radius) : proc (p), index (paramIndex), col (c), r (radius)
 {
-    const auto b = getLocalBounds().toFloat();
-    const Pt c = b.getCentre();
-    auto col = palette::ink.withAlpha (over ? 1.0f : 0.86f);
-    if (lit) col = palette::amber;
-    if (down) col = col.darker (0.3f);
-    if (lit)
-    {
-        g.setGradientFill (juce::ColourGradient (palette::amber.withAlpha (0.35f), c.x, c.y, palette::amber.withAlpha (0.0f), c.x + 14.0f, c.y, true));
-        g.fillEllipse (Rc (28.0f, 28.0f).withCentre (c));
-    }
-    g.setColour (col);
-    juce::Path p;
-    const juce::PathStrokeType st (1.7f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded);
-    switch (kind)
-    {
-        case Kind::save:
-        {
-            const Rc r = Rc (15.0f, 15.0f).withCentre (c);
-            p.addRoundedRectangle (r, 1.8f);
-            g.fillPath (p);
-            g.setColour (palette::header);
-            g.fillRect (Rc (r.getX() + 3.5f, r.getY(), 8.0f, 5.0f));
-            g.fillRoundedRectangle (Rc (r.getX() + 3.0f, r.getY() + 8.5f, 9.0f, 5.0f), 0.8f);
-            g.setColour (col);
-            g.fillRect (Rc (r.getX() + 8.5f, r.getY() + 0.8f, 2.0f, 3.4f));
-            break;
-        }
-        case Kind::init:
-        {
-            g.fillRoundedRectangle (Rc (c.x - 7.0f, c.y - 7.5f, 14.0f, 2.2f), 1.0f);
-            g.fillRoundedRectangle (Rc (c.x - 2.5f, c.y - 9.5f, 5.0f, 2.5f), 1.0f);
-            p.startNewSubPath (c.x - 5.5f, c.y - 4.0f);
-            p.lineTo (c.x - 4.6f, c.y + 8.0f);
-            p.lineTo (c.x + 4.6f, c.y + 8.0f);
-            p.lineTo (c.x + 5.5f, c.y - 4.0f);
-            p.closeSubPath();
-            g.fillPath (p);
-            g.setColour (palette::header);
-            for (float dx : { -2.2f, 0.0f, 2.2f }) g.fillRect (Rc (c.x + dx - 0.6f, c.y - 2.0f, 1.2f, 8.0f));
-            break;
-        }
-        case Kind::dice:
-        {
-            const Rc r = Rc (15.0f, 15.0f).withCentre (c);
-            g.fillRoundedRectangle (r, 3.0f);
-            g.setColour (palette::header);
-            for (auto [dx, dy] : { std::pair { -3.6f, -3.6f }, std::pair { 3.6f, -3.6f }, std::pair { 0.0f, 0.0f }, std::pair { -3.6f, 3.6f }, std::pair { 3.6f, 3.6f } })
-                g.fillEllipse (Rc (2.8f, 2.8f).withCentre (c.translated (dx, dy)));
-            break;
-        }
-        case Kind::bell:
-        {
-            p.startNewSubPath (c.x - 7.0f, c.y + 5.0f);
-            p.quadraticTo (c.x - 5.0f, c.y + 3.0f, c.x - 5.0f, c.y - 1.0f);
-            p.quadraticTo (c.x - 5.0f, c.y - 7.0f, c.x, c.y - 7.5f);
-            p.quadraticTo (c.x + 5.0f, c.y - 7.0f, c.x + 5.0f, c.y - 1.0f);
-            p.quadraticTo (c.x + 5.0f, c.y + 3.0f, c.x + 7.0f, c.y + 5.0f);
-            p.closeSubPath();
-            g.fillPath (p);
-            g.fillEllipse (Rc (4.5f, 4.0f).withCentre (c.translated (0.0f, 7.0f)));
-            g.fillEllipse (Rc (2.6f, 2.6f).withCentre (c.translated (0.0f, -8.5f)));
-            break;
-        }
-        case Kind::menu:
-            for (float dy : { -6.0f, 0.0f, 6.0f }) g.fillRoundedRectangle (Rc (c.x - 9.0f, c.y + dy - 1.0f, 18.0f, 2.0f), 1.0f);
-            break;
-        case Kind::power:
-            p.addCentredArc (c.x, c.y + 0.5f, 7.5f, 7.5f, 0.0f, juce::degreesToRadians (35.0f), juce::degreesToRadians (325.0f), true);
-            g.strokePath (p, st);
-            g.drawLine (c.x, c.y - 9.0f, c.x, c.y - 1.0f, 1.8f);
-            break;
-        case Kind::up:
-        case Kind::down:
-        {
-            const float d = kind == Kind::up ? -1.0f : 1.0f;
-            p.addTriangle (c.x - 4.5f, c.y - d * 2.5f, c.x + 4.5f, c.y - d * 2.5f, c.x, c.y + d * 2.5f);
-            g.fillPath (p);
-            break;
-        }
-    }
+    setMouseCursor (juce::MouseCursor::PointingHandCursor);
+    sync();
+}
+
+void LitButton::placeAt (juce::Point<float> c)
+{
+    const float half = r * 3.0f;
+    setBounds (juce::Rectangle<float> (c.x - half, c.y - half, 2.0f * half, 2.0f * half).getSmallestIntegerContainer());
+}
+
+void LitButton::sync()
+{
+    const bool o = proc.param (index)->getValue() >= 0.5f;
+    if (o != on) { on = o; repaint(); }
+}
+
+void LitButton::mouseDown (const juce::MouseEvent&)
+{
+    pressed = true;
+    auto* p = proc.param (index);
+    p->beginChangeGesture();
+    p->setValueNotifyingHost (on ? 0.0f : 1.0f);
+    p->endChangeGesture();
+    sync();
+    repaint();
+}
+
+void LitButton::mouseUp (const juce::MouseEvent&) { pressed = false; repaint(); }
+
+void LitButton::paint (juce::Graphics& g)
+{
+    mil::litButton (g, getLocalBounds().toFloat().getCentre(), r, col, on, pressed);
 }
 } // namespace hv::ui

@@ -64,6 +64,8 @@ public:
     void moveSlot (int from, int to);
     void copySlot (int from, int to);
     void clearSlot (int slot);
+    /** Pack modules left in retired bays 7-8 (old sessions / presets) into bays 1-6. */
+    void migrateRetiredBays();
     void requestCapture (int slot) { eng.slotShared (slot).captureRequest.store (true); }
 
     /** Load the default ("init") state: all params at defaults, all slots empty. */

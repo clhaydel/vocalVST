@@ -288,6 +288,41 @@ void HarshVoxProcessor::moveSlot (int from, int to)
     for (int s = 0; s < kMainSlots; ++s) writeSlot (s, st[(size_t) s]);
 }
 
+void HarshVoxProcessor::migrateRetiredBays()
+{
+    // Sessions / presets from v0.4 and earlier could use bays 7-8, which no longer run. Pack the used bays
+    // (in chain order) into bays 1-6 and re-point mod targets; anything past six modules is dropped.
+    bool any = false;
+    for (int s = kMainSlots; s < kSendBase; ++s) any |= slotType (s) > 0;
+    if (! any) return;
+    std::array<SlotState, kSendBase> st;
+    std::array<int, kSendBase> newIndex;
+    int n = 0;
+    for (int s = 0; s < kSendBase; ++s)
+    {
+        newIndex[(size_t) s] = -1;
+        if (slotType (s) <= 0) continue;
+        if (n < kMainSlots) { st[(size_t) n] = readSlot (s); newIndex[(size_t) s] = n; }
+        ++n;
+    }
+    const int kept = std::min (n, kMainSlots);
+    for (int s = 0; s < kSendBase; ++s)
+    {
+        if (s < kept) { writeSlot (s, st[(size_t) s]); continue; }
+        clearSlot (s);
+        eng.slotShared (s).setCaptured (Formants {});
+    }
+    for (int m = 0; m < kNumMods; ++m)
+    {
+        const int tgt = (int) std::lround (paramReal (modIndex (m, MTgt)));
+        if (tgt <= 0) continue;
+        const int s = (tgt - 1) / kTargetsPerSlot, k = (tgt - 1) % kTargetsPerSlot;
+        if (s >= kSendBase) continue;
+        const int to = newIndex[(size_t) s];
+        setParamReal (modIndex (m, MTgt), to < 0 ? 0.0f : (float) (1 + to * kTargetsPerSlot + k));
+    }
+}
+
 void HarshVoxProcessor::copySlot (int from, int to)
 {
     if (from == to) return;
@@ -373,6 +408,7 @@ void HarshVoxProcessor::setStateInformation (const void* data, int sizeInBytes)
             const float norm = child.isValid() ? p->convertTo0to1 ((float) child.getProperty ("value")) : p->getDefaultValue();
             if (p->getValue() != norm) p->setValueNotifyingHost (norm);
         }
+        migrateRetiredBays();
         if (prepared) refreshLatency();
     }
 }
@@ -415,6 +451,7 @@ bool HarshVoxProcessor::loadPresetFile (const juce::File& f)
         if (child.isValid()) p->setValueNotifyingHost (p->convertTo0to1 ((float) child.getProperty ("value")));
         else p->setValueNotifyingHost (p->getDefaultValue());
     }
+    migrateRetiredBays();
     currentPresetName = f.getFileNameWithoutExtension();
     return true;
 }

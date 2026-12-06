@@ -120,18 +120,23 @@ public:
     juce::Colour textColour = palette::tagText;
 };
 
-/** Flat white icon in the title bar. */
-class IconButton final : public juce::Button
+/** Illuminated push button bound to a 2-state parameter (bay power): the cap glows while on. */
+class LitButton final : public juce::Component, public juce::SettableTooltipClient
 {
 public:
-    enum class Kind { save, init, dice, bell, menu, power, up, down };
-    explicit IconButton (Kind k) : juce::Button ({}), kind (k) {}
-    void paintButton (juce::Graphics&, bool over, bool down) override;
-    void setLit (bool l) { if (l != lit) { lit = l; repaint(); } }
+    LitButton (HarshVoxProcessor& p, int paramIndex, juce::Colour col, float radius);
+    void placeAt (juce::Point<float> centre);
+    void sync();
+    void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent&) override;
+    void mouseUp (const juce::MouseEvent&) override;
 
 private:
-    Kind kind;
-    bool lit = false;
+    HarshVoxProcessor& proc;
+    int index;
+    juce::Colour col;
+    float r;
+    bool on = false, pressed = false;
 };
 
 /** Jewel indicator lamp. */

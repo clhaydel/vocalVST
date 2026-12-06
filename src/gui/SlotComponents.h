@@ -9,7 +9,7 @@ void showModuleMenu (HarshVoxProcessor& p, int slot, juce::Component* target, st
 /** Three-letter engraving for the module selector dial. */
 juce::String moduleAbbrev (int type);
 
-/** One bay of the chain: a plug-in module unit (name plate, key knobs, power, mix) or a blanking plate. */
+/** One bay of the chain: a plug-in module unit (name plate, key knobs, lit power button) or a blanking plate. */
 class BayUnit final : public juce::Component, public juce::DragAndDropTarget
 {
 public:
@@ -36,8 +36,7 @@ private:
     juce::Rectangle<float> namePlate() const;
     HarshVoxProcessor& proc;
     std::vector<std::unique_ptr<ParamKnob>> keys;
-    std::unique_ptr<ParamKnob> mixKnob;
-    ToggleSwitch power;
+    LitButton power;
     int type = -1;
     bool on = true, dragOver = false, dragStarted = false;
 };

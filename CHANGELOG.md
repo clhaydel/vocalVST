@@ -12,6 +12,22 @@ binary, the version shown in the UI, saved state, and the name of the Windows zi
 line, add a section here, commit, and push a matching tag (`git tag v0.3.0 && git push origin v0.3.0`).
 CI refuses a tag that doesn't match the CMake version and uses this file's section as the release notes.
 
+## [0.5.0]
+
+### Changed
+- **The chain has 6 bays instead of 8**, so the bays are wider and their lettering, knobs and readouts
+  are larger. The selected-module section below is unchanged.
+  - Sessions and presets that used bays 7-8 load with their modules packed into bays 1-6 in chain order
+    (mod targets follow). If more than six bays were in use, the modules after the sixth are dropped.
+  - Parameter IDs are unchanged; bays 7-8 keep their (unused) parameters so automation and the splitter
+    sends (V1-P2) still line up.
+- **Title bar removed.** Its jobs are covered by the row below it: the PROGRAM window opens the preset
+  menu, which now also has Init, Roll a random Seed and About; PREV / NEXT step presets; STORE saves.
+  The limiter bell went with it.
+- **Shorter master section**: thinner VU meter frames and a lower plate.
+- **Bay units**: the MIX knob is gone (mix is in the selected-module section); the power toggle is now
+  a lit PWR button that glows while the module is on, replacing the red lamp on the name plate.
+
 ## [0.4.0]
 
 ### Changed

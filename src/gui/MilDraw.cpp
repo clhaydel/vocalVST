@@ -246,6 +246,35 @@ void pushButton (Graphics& g, Pt c, float r, juce::Colour cap, bool down)
     fillCircle (g, cc, rr);
 }
 
+void litButton (Graphics& g, Pt c, float r, juce::Colour col, bool lit, bool down)
+{
+    aoHalo (g, c, r + 4.0f, 0.32f);
+    g.setColour (C (0, 0, 0, 0.45f));
+    fillCircle (g, c.translated (1.5f, 2.2f), r + 3.6f);
+    g.setGradientFill (linear (c.translated (-r, -r), c.translated (r, r), { { 0.0f, C (0.92f, 0.93f, 0.94f) }, { 1.0f, C (0.24f, 0.25f, 0.27f) } }));
+    fillCircle (g, c, r + 3.2f);
+    g.setColour (C (0.05f, 0.05f, 0.06f));
+    fillCircle (g, c, r + 1.0f);
+    if (lit)
+    {
+        g.setGradientFill (radial (c, r * 3.0f, { { 0.0f, col.withAlpha (0.42f) }, { 1.0f, col.withAlpha (0.0f) } }));
+        fillCircle (g, c, r * 3.0f);
+    }
+    const Pt cc = c.translated (down ? 0.3f : 0.0f, down ? 0.5f : 0.0f);
+    const float rr = r * (down ? 0.94f : 1.0f);
+    const float k = lit ? 1.0f : 0.30f;
+    const auto hi = lit ? C (std::min (1.0f, col.getFloatRed() + 0.35f), std::min (1.0f, col.getFloatGreen() + 0.35f), std::min (1.0f, col.getFloatBlue() + 0.30f))
+                        : C (col.getFloatRed() * k + 0.10f, col.getFloatGreen() * k + 0.09f, col.getFloatBlue() * k + 0.08f);
+    const auto lo = C (col.getFloatRed() * k * 0.45f, col.getFloatGreen() * k * 0.45f, col.getFloatBlue() * k * 0.45f);
+    g.setGradientFill (radial (cc.translated (-r * 0.15f, -r * 0.2f), r * 1.25f, { { 0.0f, hi }, { 1.0f, lo } }));
+    fillCircle (g, cc, rr);
+    // frosted lens rings + specular
+    g.setColour (C (1, 1, 1, lit ? 0.18f : 0.08f));
+    g.drawEllipse (Rc (rr * 1.3f, rr * 1.3f).withCentre (cc), 0.7f);
+    g.setGradientFill (radial (cc.translated (-r * 0.3f, -r * 0.45f), r * 0.55f, { { 0.0f, C (1, 1, 1, lit ? 0.6f : 0.35f) }, { 1.0f, C (1, 1, 1, 0.0f) } }));
+    fillCircle (g, cc, rr);
+}
+
 void thumbscrew (Graphics& g, Pt c, float r)
 {
     aoHalo (g, c, r + 1.0f, 0.35f);
@@ -472,10 +501,10 @@ void vuMeter (Graphics& g, Rc r, float vu, const juce::String& title)
     g.fillRoundedRectangle (r, 5.0f);
     g.setColour (C (0.85f, 0.9f, 1.0f, 0.22f));
     g.drawRoundedRectangle (r.reduced (0.7f), 4.5f, 1.0f);
-    for (auto p : { r.getTopLeft().translated (8, 8), r.getTopRight().translated (-8, 8), r.getBottomLeft().translated (8, -8), r.getBottomRight().translated (-8, -8) })
-        screw (g, p, 3.2f, 0.7f);
-    stencil (g, title, r.getCentreX(), r.getY() + 12.0f, 9.0f, juce::Justification::centred, palette::ink, 1.0f, 0.06f);
-    const Rc f (r.getX() + 14.0f, r.getY() + 24.0f, r.getWidth() - 28.0f, r.getHeight() - 38.0f);
+    for (auto p : { r.getTopLeft().translated (6, 6), r.getTopRight().translated (-6, 6) })
+        screw (g, p, 2.6f, 0.7f);
+    stencil (g, title, r.getCentreX(), r.getY() + 9.5f, 8.6f, juce::Justification::centred, palette::ink, 1.0f, 0.06f);
+    const Rc f (r.getX() + 7.0f, r.getY() + 18.0f, r.getWidth() - 14.0f, r.getHeight() - 25.0f);
     g.setColour (C (0, 0, 0, 0.8f));
     g.fillRoundedRectangle (f.expanded (2.0f), 3.5f);
     g.setGradientFill (linear (f.getTopLeft(), f.getBottomLeft(), { { 0.0f, C (0.93f, 0.90f, 0.80f) }, { 1.0f, C (0.82f, 0.78f, 0.66f) } }));

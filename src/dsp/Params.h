@@ -7,9 +7,14 @@
 
 namespace hv::params
 {
-constexpr int kMainSlots = 8;
-constexpr int kSendSlots = 6;               // splitter sub-chains: voiced A/B, fricative A/B, plosive A/B
-constexpr int kNumSlots  = kMainSlots + kSendSlots;
+constexpr int kMainSlots    = 6;                          // bays in the chain
+constexpr int kRetiredSlots = 2;                          // bays 7-8 (v0.4 and earlier): parameters kept so IDs and
+                                                          // mod-target indices stay stable; never processed
+constexpr int kSendBase     = kMainSlots + kRetiredSlots; // first splitter send slot
+constexpr int kSendSlots    = 6;                          // splitter sub-chains: voiced A/B, fricative A/B, plosive A/B
+constexpr int kNumSlots     = kSendBase + kSendSlots;
+constexpr bool isRetiredSlot (int s) { return s >= kMainSlots && s < kSendBase; }
+constexpr bool isSendSlot (int s)    { return s >= kSendBase && s < kNumSlots; }
 constexpr int kNumMods   = 4;
 
 enum Global { InGain, OutGain, Mix, Seed, EnvAtk, EnvRel, InputMode, kNumGlobal };
@@ -32,7 +37,7 @@ constexpr int kNumParams = kNumGlobal + kNumMods * kModFields + kNumSlots * kSlo
 inline std::string slotLabel (int s)
 {
     static const char* const sends[] = { "V1", "V2", "F1", "F2", "P1", "P2" };
-    return s < kMainSlots ? std::to_string (s + 1) : std::string (sends[s - kMainSlots]);
+    return s < kSendBase ? std::to_string (s + 1) : std::string (sends[s - kSendBase]);
 }
 
 struct ParamDef
@@ -87,6 +92,12 @@ inline std::vector<ParamDef> buildParamDefs()
         set (slotIndex (s, SOut), { p + "out", n + "Output", -24, 24, 0 });
         for (int k = 0; k < kParamsPerSlot; ++k)
             set (slotIndex (s, SP0 + k), { p + "p" + std::to_string (k + 1), n + "P" + std::to_string (k + 1), 0, 1, 0 });
+        if (isRetiredSlot (s))
+            for (int f = 0; f < kSlotFields; ++f)
+            {
+                auto& def = d[(size_t) slotIndex (s, f)];
+                def.name = "Unused " + def.name;
+            }
     }
     return d;
 }

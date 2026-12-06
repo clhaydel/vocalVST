@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(HarshVox VERSION 0.4.0 LANGUAGES C CXX)   # bump per release; see CHANGELOG.md
+project(HarshVox VERSION 0.5.0 LANGUAGES C CXX)   # bump per release; see CHANGELOG.md
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

@@ -1,3 +1,4 @@
+#include <cstdlib>
 // Renders the real editor to PNG (run under xvfb-run) for visual review / docs.
 //   hv_ui_snapshot <out.png> [preset index] [width height] [wav to feed] [selected slot] [mod|chain] [pixel scale]
 #include "plugin/PluginProcessor.h"
@@ -13,6 +14,14 @@ int main (int argc, char* argv[])
     const int w = argc > 4 ? juce::String (argv[3]).getIntValue() : 1220, h = argc > 4 ? juce::String (argv[4]).getIntValue() : 760;
     hv::HarshVoxProcessor proc;
     hv::applyFactoryPreset (proc, preset);
+    if (auto* e = std::getenv ("HV_SLOTS"))   // optional override: comma-separated module type per bay
+    {
+        auto t = juce::StringArray::fromTokens (e, ",", "");
+        for (int i = 0; i < t.size(); ++i) proc.setSlotType (i, (hv::ModuleType) t[i].getIntValue());
+    }
+    if (auto* e = std::getenv ("HV_OFF"))     // optional: comma-separated bays (0-based) to switch off
+        for (auto& b : juce::StringArray::fromTokens (e, ",", ""))
+            proc.setParamReal (hv::params::slotIndex (b.getIntValue(), hv::params::SOn), 0.0f);
     const double sr = 48000;
     proc.setPlayConfigDetails (2, 2, sr, 128);
     proc.prepareToPlay (sr, 128);

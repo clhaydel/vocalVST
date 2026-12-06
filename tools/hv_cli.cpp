@@ -132,11 +132,11 @@ int cmdBench (const juce::StringArray& a)
     runChain ("Vocoder (local LPC)", [] (HarshVoxProcessor& p) { PresetBuilder b (p); b.slot (0, ModuleType::CarrierVocoder).set ("Analyze", 1); });
     runChain ("Mob (16 voices)", [] (HarshVoxProcessor& p) { PresetBuilder b (p); b.slot (0, ModuleType::Mob).set ("Voices", 16); });
     runChain ("Modal Rattle (60 modes)", [] (HarshVoxProcessor& p) { PresetBuilder b (p); b.slot (0, ModuleType::ModalRattle).set ("Modes", 60); });
-    runChain ("8 heavy slots", [] (HarshVoxProcessor& p)
+    runChain ("6 heavy slots", [] (HarshVoxProcessor& p)
     {
-        const ModuleType heavy[8] = { ModuleType::Mob, ModuleType::FormantFreeze, ModuleType::SourceDrive, ModuleType::CarrierVocoder,
-                                      ModuleType::ModalRattle, ModuleType::PeriodDoubler, ModuleType::CuppedMic, ModuleType::ContactMic };
-        for (int s = 0; s < 8; ++s) p.setSlotType (s, heavy[s]);
+        const ModuleType heavy[params::kMainSlots] = { ModuleType::Mob, ModuleType::FormantFreeze, ModuleType::SourceDrive, ModuleType::CarrierVocoder,
+                                               ModuleType::ModalRattle, ModuleType::PeriodDoubler };
+        for (int s = 0; s < params::kMainSlots; ++s) p.setSlotType (s, heavy[s]);
     });
     runChain ("all 13 modules (8 + sends)", [] (HarshVoxProcessor& p)
     {

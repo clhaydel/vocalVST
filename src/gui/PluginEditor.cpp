@@ -66,53 +66,6 @@ private:
     juce::String shown;
 };
 
-/** Preset field in the title bar: up / down steppers, the name, and a menu diamond. */
-class HeaderProgram final : public juce::Component, public juce::SettableTooltipClient
-{
-public:
-    explicit HeaderProgram (HarshVoxProcessor& p) : proc (p)
-    {
-        addAndMakeVisible (up);
-        addAndMakeVisible (down);
-        up.setTooltip ("Previous preset");
-        down.setTooltip ("Next preset");
-        setMouseCursor (juce::MouseCursor::PointingHandCursor);
-    }
-    IconButton up { IconButton::Kind::up }, down { IconButton::Kind::down };
-    std::function<void()> onClick;
-    void resized() override
-    {
-        up.setBounds (2, 1, 22, getHeight() / 2 - 1);
-        down.setBounds (2, getHeight() / 2, 22, getHeight() / 2 - 1);
-    }
-    void mouseDown (const juce::MouseEvent&) override { if (onClick) onClick(); }
-    void update() { if (proc.currentPresetName != shown) { shown = proc.currentPresetName; repaint(); } }
-    void paint (juce::Graphics& g) override
-    {
-        const auto r = getLocalBounds().toFloat();
-        g.setColour (juce::Colour (0xff0c0c0d));
-        g.fillRoundedRectangle (r, 3.0f);
-        g.setColour (juce::Colours::white.withAlpha (0.10f));
-        g.drawRoundedRectangle (r.reduced (0.5f), 3.0f, 1.0f);
-        g.setColour (juce::Colours::white.withAlpha (0.12f));
-        g.drawLine (26.0f, 4.0f, 26.0f, r.getBottom() - 4.0f, 1.0f);
-        g.setFont (stencilFont (7.4f).withExtraKerningFactor (0.1f));
-        g.setColour (palette::textDim);
-        g.drawText ("PROGRAM", r.withHeight (11.0f).translated (0.0f, 1.0f), juce::Justification::centred, false);
-        const int cur = presetIndex (shown);
-        g.setFont (tagFont (11.0f));
-        g.setColour (palette::ink);
-        g.drawFittedText (cur >= 0 ? presetLabel (cur) : "USER  " + shown.toUpperCase(), Rc (30.0f, 11.0f, r.getWidth() - 56.0f, 16.0f).toNearestInt(),
-                          juce::Justification::centred, 1, 0.7f);
-        juce::Path d;
-        d.addQuadrilateral (r.getRight() - 14.0f, 10.0f, r.getRight() - 10.5f, 14.0f, r.getRight() - 14.0f, 18.0f, r.getRight() - 17.5f, 14.0f);
-        g.fillPath (d);
-    }
-
-private:
-    HarshVoxProcessor& proc;
-    juce::String shown;
-};
 } // namespace
 
 //==============================================================================
@@ -120,46 +73,14 @@ class HarshVoxEditor::Panel final : public juce::Component, private juce::Timer
 {
 public:
     Panel (HarshVoxEditor& e, HarshVoxProcessor& p)
-        : ed (e), proc (p), program (p), headerProgram (p), vuIn (&p.engine().inPeak, nullptr, "INPUT"), vuOut (&p.engine().outPeakL, &p.engine().outPeakR, "OUTPUT"),
+        : ed (e), proc (p), program (p), vuIn (&p.engine().inPeak, nullptr, "INPUT"), vuOut (&p.engine().outPeakL, &p.engine().outPeakR, "OUTPUT"),
           inputMode (p, InputMode, 1.0f), chain (p), detail (p), modPanel (p), analysis (p)
     {
         using namespace layout;
         setOpaque (true);
-        // title bar
-        headerProgram.setBounds (layout::headerProgram.toNearestInt());
-        headerProgram.onClick = [this] { ed.showPresetMenu (&headerProgram); };
-        headerProgram.up.onClick = [this] { ed.stepPreset (-1); };
-        headerProgram.down.onClick = [this] { ed.stepPreset (1); };
-        headerProgram.setTooltip ("Click for presets: factory, user, load / save, export as code");
-        addAndMakeVisible (headerProgram);
-        IconButton* icons[] = { &iconSave, &iconInit, &iconDice, &iconBell, &iconMenu, &iconPower };
-        for (int i = 0; i < 6; ++i)
-        {
-            icons[i]->setBounds (Rc (26.0f, 26.0f).withCentre ({ headerIconX[i], headerIconY }).toNearestInt());
-            addAndMakeVisible (*icons[i]);
-        }
-        iconSave.setTooltip ("Save the current settings as a user preset (.hvx)");
-        iconSave.onClick = [this] { ed.savePreset(); };
-        iconInit.setTooltip ("Reset to Init: empties every bay and returns all controls to their defaults");
-        iconInit.onClick = [this] { ed.confirmInit(); };
-        iconDice.setTooltip ("Roll a new random Seed");
-        iconDice.onClick = [this]
-        {
-            auto* prm = proc.param (Seed);
-            prm->beginChangeGesture();
-            prm->setValueNotifyingHost (juce::Random::getSystemRandom().nextFloat());
-            prm->endChangeGesture();
-        };
-        iconBell.setTooltip ("Output limiter: lights while the safety limiter is catching peaks");
-        iconBell.setInterceptsMouseClicks (false, false);
-        iconMenu.setTooltip ("Preset menu");
-        iconMenu.onClick = [this] { ed.showPresetMenu (&iconMenu); };
-        iconPower.setTooltip ("About Harsh Vox");
-        iconPower.onClick = [this] { ed.showAbout(); };
-
         program.setBounds (programWin.reduced (11.0f, 10.0f).toNearestInt());
         program.onClick = [this] { ed.showPresetMenu (&program); };
-        program.setTooltip ("Click for presets: factory, user, load / save, export as code");
+        program.setTooltip ("Click for presets: factory, user, load / save, init, random seed, export as code");
         prev.arrow = -1; next.arrow = 1;
         for (auto* b : { &prev, &next, &store }) { b->labelGap = 22.0f; b->labelSize = 9.0f; }
         prev.placeAt (prevBtn);
@@ -205,7 +126,7 @@ public:
         modView.setTooltip ("Show the input-reactive modulation matrix in the lower section");
         addAndMakeVisible (modView);
 
-        chain.setBounds (Rc (bayX0, bayY, 8.0f * bayW + 7.0f * bayGap, bayH).toNearestInt());
+        chain.setBounds (chainArea.toNearestInt());
         detail.setBounds (detailPlate.toNearestInt());
         modPanel.setBounds (detailPlate.toNearestInt());
         analysis.setBounds (Rc (scopeL.getX(), scopeL.getY(), scopeR.getRight() - scopeL.getX(), scopeL.getHeight()).toNearestInt());
@@ -251,10 +172,8 @@ public:
     void tick()
     {
         program.update();
-        headerProgram.update();
         vuIn.tick();
         vuOut.tick();
-        iconBell.setLit (vuOut.hot());
         for (auto& k : globals) k->sync();
         seed->sync();
         inputMode.sync();
@@ -274,9 +193,6 @@ public:
     HarshVoxEditor& ed;
     HarshVoxProcessor& proc;
     ProgramWindow program;
-    HeaderProgram headerProgram;
-    IconButton iconSave { IconButton::Kind::save }, iconInit { IconButton::Kind::init }, iconDice { IconButton::Kind::dice },
-               iconBell { IconButton::Kind::bell }, iconMenu { IconButton::Kind::menu }, iconPower { IconButton::Kind::power };
     PushButton prev { juce::Colour (0xffa9aeb6), layout::roundBtnR, "PREV" }, next { juce::Colour (0xffa9aeb6), layout::roundBtnR, "NEXT" },
                store { palette::red, layout::roundBtnR - 1.0f, "STORE" };
     Lamp powerLamp { palette::amber, 10.0f, "POWER" };
@@ -410,7 +326,11 @@ void HarshVoxEditor::showPresetMenu (juce::Component* target)
     m.addItem (903, "Save preset...");
     m.addItem (901, "Reveal user preset folder");
     m.addSeparator();
+    m.addItem (904, "Init (reset everything)...");
+    m.addItem (905, "Roll a random Seed");
+    m.addSeparator();
     m.addItem (902, "Export preset as code (copy to clipboard)");
+    m.addItem (906, "About Harsh Vox");
     m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (target).withMinimumWidth (260), [this, files] (int r)
     {
         if (r <= 0) return;
@@ -419,6 +339,15 @@ void HarshVoxEditor::showPresetMenu (juce::Component* target)
         else if (r == 901) { HarshVoxProcessor::userPresetFolder().createDirectory(); HarshVoxProcessor::userPresetFolder().revealToUser(); }
         else if (r == 902) exportPreset();
         else if (r == 903) savePreset();
+        else if (r == 904) confirmInit();
+        else if (r == 905)
+        {
+            auto* prm = proc.param (Seed);
+            prm->beginChangeGesture();
+            prm->setValueNotifyingHost (juce::Random::getSystemRandom().nextFloat());
+            prm->endChangeGesture();
+        }
+        else if (r == 906) showAbout();
         else if (r == 900)
         {
             chooser = std::make_unique<juce::FileChooser> ("Load Harsh Vox preset", HarshVoxProcessor::userPresetFolder(), "*.hvx");

@@ -139,6 +139,42 @@ TEST_CASE ("State round-trip keeps chain, params and captured formants", "[engin
     REQUIRE (b.currentPresetName == a.currentPresetName);
 }
 
+TEST_CASE ("Sessions using retired bays 7-8 are packed into bays 1-6, mod targets follow", "[engine][state]")
+{
+    // A v0.4-style session: modules in bays 1, 3, 7 and 8, a send in V1, mods aimed at bay 7, bay 8 and V1.
+    HarshVoxProcessor a;
+    a.resetToDefaults();
+    a.setSlotType (0, ModuleType::SourceDrive);
+    a.setSlotType (2, ModuleType::CuppedMic);
+    a.setSlotType (6, ModuleType::ContactMic);
+    a.setSlotType (7, ModuleType::Mob);
+    a.setSlotType (kSendBase, ModuleType::FryGate);
+    a.setParamReal (slotIndex (6, SP0 + 1), 7.0f);   // Contact Mic "Bone"
+    Formants f; f.count = 2; f.freq[0] = 700; f.freq[1] = 1200;
+    a.engine().slotShared (7).setCaptured (f);
+    const auto target = [] (int s, int k) { return (float) (1 + s * kTargetsPerSlot + k); };
+    a.setParamReal (modIndex (0, MTgt), target (6, 1));
+    a.setParamReal (modIndex (1, MTgt), target (7, kParamsPerSlot));
+    a.setParamReal (modIndex (2, MTgt), target (kSendBase, 0));
+    const float bone = a.param (slotIndex (6, SP0 + 1))->getValue();
+    juce::MemoryBlock mb;
+    a.getStateInformation (mb);
+
+    HarshVoxProcessor b;
+    b.setStateInformation (mb.getData(), (int) mb.getSize());
+    REQUIRE (b.slotType (0) == (int) ModuleType::SourceDrive);
+    REQUIRE (b.slotType (1) == (int) ModuleType::CuppedMic);
+    REQUIRE (b.slotType (2) == (int) ModuleType::ContactMic);
+    REQUIRE (b.slotType (3) == (int) ModuleType::Mob);
+    for (int s = 4; s < kSendBase; ++s) REQUIRE (b.slotType (s) == 0);
+    REQUIRE (b.slotType (kSendBase) == (int) ModuleType::FryGate);
+    REQUIRE (b.param (slotIndex (2, SP0 + 1))->getValue() == Catch::Approx (bone));
+    REQUIRE (b.engine().slotShared (3).getCaptured().count == 2);
+    REQUIRE (b.paramReal (modIndex (0, MTgt)) == Catch::Approx (target (2, 1)));
+    REQUIRE (b.paramReal (modIndex (1, MTgt)) == Catch::Approx (target (3, kParamsPerSlot)));
+    REQUIRE (b.paramReal (modIndex (2, MTgt)) == Catch::Approx (target (kSendBase, 0)));
+}
+
 TEST_CASE ("Drag-to-reorder moves modules with their parameters", "[engine][routing]")
 {
     HarshVoxProcessor p;

@@ -134,7 +134,7 @@ void Engine::slotValues (int s, int type, float* out) const noexcept
 
 bool Engine::splitterHasSends() const noexcept
 {
-    for (int s = kMainSlots; s < kNumSlots; ++s)
+    for (int s = kSendBase; s < kNumSlots; ++s)
     {
         const int t = (int) std::lround (P.get (slotIndex (s, SType)));
         if (t != 0 && t != (int) ModuleType::Splitter && P.get (slotIndex (s, SOn)) >= 0.5f) return true;
@@ -151,7 +151,7 @@ int Engine::slotLatencyFromParams (int s, bool allowSends) const noexcept
         if (! allowSends || ! splitterHasSends()) return 0;
         int mx = 0;
         for (int p = 0; p < 3; ++p)
-            mx = std::max (mx, slotLatencyFromParams (kMainSlots + 2 * p, false) + slotLatencyFromParams (kMainSlots + 2 * p + 1, false));
+            mx = std::max (mx, slotLatencyFromParams (kSendBase + 2 * p, false) + slotLatencyFromParams (kSendBase + 2 * p + 1, false));
         return mx;
     }
     float v[kParamsPerSlot];
@@ -282,7 +282,7 @@ int Engine::runSlot (int s, juce::AudioBuffer<float>& buf, int n, bool& stereo, 
         {
             pathStereo[p] = stereo;
             for (int k = 0; k < 2; ++k)
-                pathLat[p] += runSlot (kMainSlots + 2 * p + k, *paths[p], n, pathStereo[p], upstream + pathLat[p], false);
+                pathLat[p] += runSlot (kSendBase + 2 * p + k, *paths[p], n, pathStereo[p], upstream + pathLat[p], false);
             maxLat = std::max (maxLat, pathLat[p]);
             outStereo |= pathStereo[p];
         }

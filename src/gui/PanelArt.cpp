@@ -104,7 +104,7 @@ std::vector<PanelArt::ScrewSpot> PanelArt::screws (uint8_t occupied)
     for (auto& r : plates)
         for (auto c : { r.getTopLeft().translated (9, 9), r.getTopRight().translated (-9, 9), r.getBottomLeft().translated (9, -9), r.getBottomRight().translated (-9, -9) })
             add (c, 4.8f);
-    for (int i = 0; i < 8; ++i)
+    for (int i = 0; i < kBays; ++i)
         if ((occupied & (1u << i)) == 0)
         {
             const auto b = blankPlate (bay (i));
@@ -159,7 +159,7 @@ void PanelArt::finish (juce::Image& img, float k, uint8_t occupied, const std::v
         }
     };
     for (auto& r : plates) edgeBand (r, 0.9f, 5.0f);
-    for (int i = 0; i < 8; ++i) edgeBand (moduleFace (bay (i)), 0.8f, 3.5f);
+    for (int i = 0; i < kBays; ++i) edgeBand (moduleFace (bay (i)), 0.8f, 3.5f);
     juce::ignoreUnused (occupied);
 
     // ---- hand wear: rings round the big, much-used knobs
@@ -297,53 +297,11 @@ void PanelArt::drawCrisp (juce::Graphics& g, uint8_t occupied, const std::vector
     juce::ignoreUnused (occupied);
     for (auto& s : spots) screw (g, s.c, s.r, s.angle);
 
-    // title bar
-    {
-        g.setGradientFill (juce::ColourGradient (C (0.17f, 0.17f, 0.175f), 0, 0, C (0.11f, 0.11f, 0.115f), 0, headerH, false));
-        g.fillRect (header);
-        g.setColour (C (0, 0, 0));
-        g.fillRect (0.0f, headerH - 1.2f, kW, 1.2f);
-        g.setColour (C (1, 1, 1, 0.06f));
-        g.fillRect (0.0f, 0.0f, kW, 1.0f);
-        // flask
-        const Pt f (31.0f, 19.0f);
-        juce::Path flask;
-        flask.startNewSubPath (f.x - 3.5f, f.y - 10.0f);
-        flask.lineTo (f.x - 3.5f, f.y - 3.0f);
-        flask.lineTo (f.x - 10.0f, f.y + 8.0f);
-        flask.quadraticTo (f.x - 11.0f, f.y + 10.5f, f.x - 8.0f, f.y + 10.5f);
-        flask.lineTo (f.x + 8.0f, f.y + 10.5f);
-        flask.quadraticTo (f.x + 11.0f, f.y + 10.5f, f.x + 10.0f, f.y + 8.0f);
-        flask.lineTo (f.x + 3.5f, f.y - 3.0f);
-        flask.lineTo (f.x + 3.5f, f.y - 10.0f);
-        juce::Path liquid;
-        liquid.startNewSubPath (f.x - 6.5f, f.y + 2.5f);
-        liquid.lineTo (f.x + 6.5f, f.y + 2.5f);
-        liquid.lineTo (f.x + 9.0f, f.y + 7.5f);
-        liquid.quadraticTo (f.x + 9.5f, f.y + 9.0f, f.x + 7.5f, f.y + 9.0f);
-        liquid.lineTo (f.x - 7.5f, f.y + 9.0f);
-        liquid.quadraticTo (f.x - 9.5f, f.y + 9.0f, f.x - 9.0f, f.y + 7.5f);
-        liquid.closeSubPath();
-        g.setColour (palette::ink.withAlpha (0.85f));
-        g.fillPath (liquid);
-        g.setColour (palette::ink);
-        g.strokePath (flask, juce::PathStrokeType (1.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-        g.drawLine (f.x - 5.5f, f.y - 10.0f, f.x + 5.5f, f.y - 10.0f, 1.6f);
-        for (auto [dx, dy] : { std::pair { -2.0f, 5.5f }, std::pair { 2.5f, 6.5f } })
-        {
-            g.setColour (C (0.13f, 0.13f, 0.14f));
-            g.fillEllipse (f.x + dx - 1.1f, f.y + dy - 1.1f, 2.2f, 2.2f);
-        }
-        g.setFont (stencilFont (20.0f).withExtraKerningFactor (0.02f));
-        g.setColour (palette::ink);
-        g.drawText ("HARSH VOX", Rc (60.0f, 4.0f, 200.0f, 30.0f), juce::Justification::centredLeft, false);
-    }
-
     // maker's mark (top-left plate)
     {
         const float cap = 14.0f, lw = staticRuinLogoWidth (cap);
-        drawStaticRuinLogo (g, topLeftPlate.getCentreX() - lw * 0.5f, 74.0f - cap * 0.5f - 4.0f, cap, false);
-        stencil (g, "SIGNAL CORPS PATTERN  -  HV-13", topLeftPlate.getCentreX(), 101.0f, 7.4f, juce::Justification::centred, palette::ink, 0.8f, 0.08f);
+        drawStaticRuinLogo (g, topLeftPlate.getCentreX() - lw * 0.5f, topLeftPlate.getY() + 33.0f - cap * 0.5f - 4.0f, cap, false);
+        stencil (g, "SIGNAL CORPS PATTERN  -  HV-13", topLeftPlate.getCentreX(), topLeftPlate.getY() + 60.0f, 7.4f, juce::Justification::centred, palette::ink, 0.8f, 0.08f);
     }
 
     // program LCD bezel
@@ -486,7 +444,7 @@ juce::Image PanelArt::render (float k, uint8_t occupied)
         g.addTransform (juce::AffineTransform::scale (k));
         mil::case_ (g);
         for (auto& r : plates) mil::raisedPlate (g, r);
-        for (int i = 0; i < 8; ++i)
+        for (int i = 0; i < kBays; ++i)
         {
             const auto b = bay (i);
             if (occupied & (1u << i)) mil::moduleBody (g, moduleFace (b));

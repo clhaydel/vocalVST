@@ -12,41 +12,36 @@ constexpr float kW = 1220.0f, kH = 760.0f;
 constexpr float kMinScale = 900.0f / kW;      // 900 x 561
 constexpr float kMaxScale = 2.0f;             // 2440 x 1520
 
-// dark title bar across the top (name, program selector, icons)
-constexpr float headerH = 37.0f;
-inline const R header { 0.0f, 0.0f, kW, headerH };
-inline const R headerProgram { 483.0f, 5.0f, 255.0f, 28.0f };
-inline const float headerIconX[] = { 965.0f, 1001.0f, 1037.0f, 1128.0f, 1163.0f, 1196.0f };   // save, init, dice, limit bell, menu, power
-constexpr float headerIconY = 18.5f;
-
-// painted frame below the bar; the separate screwed plates sit on it
-inline const R panel { 0.0f, headerH, kW, kH - headerH };
+// painted frame; the separate screwed plates sit on it
+inline const R panel { 0.0f, 0.0f, kW, kH };
 constexpr float CL = 34.0f, CR = 1186.0f, CW = CR - CL;
 
 // top row
-inline const R topLeftPlate { 12.0f, 41.0f, 217.0f, 106.0f };
-inline const R topMidPlate { 233.0f, 41.0f, 813.0f, 106.0f };
-inline const R topRightPlate { 1050.0f, 41.0f, 158.0f, 106.0f };
-inline const R dataPlate { 242.0f, 49.0f, 335.0f, 88.0f };
-inline const R programWin { 660.0f, 53.0f, 304.0f, 70.0f };          // LCD bezel
-inline const P prevBtn { 620.0f, 80.0f }, nextBtn { 1009.0f, 80.0f };
-inline const P storeBtn { 1093.0f, 80.0f }, powerLamp { 1158.0f, 80.0f };
+inline const R topLeftPlate { 12.0f, 4.0f, 217.0f, 106.0f };
+inline const R topMidPlate { 233.0f, 4.0f, 813.0f, 106.0f };
+inline const R topRightPlate { 1050.0f, 4.0f, 158.0f, 106.0f };
+inline const R dataPlate { 242.0f, 12.0f, 335.0f, 88.0f };
+inline const R programWin { 660.0f, 16.0f, 304.0f, 70.0f };          // LCD bezel
+inline const P prevBtn { 620.0f, 43.0f }, nextBtn { 1009.0f, 43.0f };
+inline const P storeBtn { 1093.0f, 43.0f }, powerLamp { 1158.0f, 43.0f };
 constexpr float roundBtnR = 14.0f;
 
 // master section
-inline const R masterPlate { 12.0f, 151.0f, 1196.0f, 140.0f };
-inline const R vuIn { 37.0f, 163.0f, 140.0f, 121.0f }, vuOut { 1047.0f, 163.0f, 140.0f, 121.0f };
-constexpr float knobRowY = 208.0f, masterKnobR = 21.0f;
+inline const R masterPlate { 12.0f, 114.0f, 1196.0f, 120.0f };
+inline const R vuIn { 34.0f, 121.0f, 146.0f, 106.0f }, vuOut { 1040.0f, 121.0f, 146.0f, 106.0f };
+constexpr float knobRowY = 161.0f, masterKnobR = 21.0f;
 inline const float masterKnobX[] = { 236.0f, 318.0f, 397.0f, 583.0f, 665.0f };   // Input, Env Atk, Env Rel, Mix, Output
-inline const P seedDial { 488.0f, 209.0f };
-constexpr float seedR = 28.0f;
-inline const P inputModeSw { 768.0f, 222.0f }, modViewSw { 842.0f, 222.0f };
-inline const R latencyBox { 896.0f, 196.0f, 100.0f, 30.0f };
+inline const P seedDial { 488.0f, 162.0f };
+constexpr float seedR = 26.0f;
+inline const P inputModeSw { 768.0f, 176.0f }, modViewSw { 842.0f, 176.0f };
+inline const R latencyBox { 896.0f, 150.0f, 100.0f, 30.0f };
 
-// chain
-inline const R chainPlate { 12.0f, 295.0f, 1196.0f, 184.0f };
-constexpr float bayX0 = 40.0f, bayY = 302.0f, bayW = 137.0f, bayH = 174.0f, bayGap = 7.3f;
+// chain: six bays
+inline const R chainPlate { 12.0f, 238.0f, 1196.0f, 241.0f };
+constexpr int kBays = 6;
+constexpr float bayX0 = 40.0f, bayY = 245.0f, bayGap = 8.0f, bayW = (1140.0f - 5.0f * bayGap) / 6.0f, bayH = 231.0f;
 inline R bay (int i) { return { bayX0 + (float) i * (bayW + bayGap), bayY, bayW, bayH }; }
+inline const R chainArea { bayX0, bayY, (float) kBays * bayW + (float) (kBays - 1) * bayGap, bayH };
 inline R moduleFace (R b) { return { b.getX() + 3.0f, b.getY() + 2.0f, b.getWidth() - 9.0f, b.getHeight() - 9.0f }; }
 inline R blankPlate (R b) { return { b.getX() + 3.0f, b.getY() + 2.0f, b.getWidth() - 9.0f, b.getHeight() - 9.0f }; }
 

@@ -13,7 +13,7 @@ void showModuleMenu (HarshVoxProcessor& p, int slot, juce::Component* target, st
     const int cur = p.slotType (slot);
     for (int t = 1; t < kNumModuleTypes; ++t)
     {
-        if (slot >= kMainSlots && t == (int) ModuleType::Splitter) continue;   // no nested splitters
+        if (isSendSlot (slot) && t == (int) ModuleType::Splitter) continue;   // no nested splitters
         m.addItem (t, moduleInfo (t).name, true, t == cur);
     }
     m.addSeparator();
@@ -34,43 +34,39 @@ juce::String moduleAbbrev (int t)
 }
 
 //==============================================================================
-BayUnit::BayUnit (HarshVoxProcessor& p, int s) : slot (s), proc (p), power (p, slotIndex (s, SOn), 0.55f)
+static_assert (layout::kBays == kMainSlots);
+
+BayUnit::BayUnit (HarshVoxProcessor& p, int s) : slot (s), proc (p), power (p, slotIndex (s, SOn), palette::amber, 7.0f)
 {
-    power.setTexts ({}, {}, {});
-    power.placeAt ({ face().getX() + 13.0f, face().getBottom() - 15.0f });
+    power.placeAt ({ face().getX() + 22.0f, face().getBottom() - 21.0f });
+    power.setTooltip ("Module power");
     addChildComponent (power);
     rebuild();
 }
 
 Rc BayUnit::face() const { return layout::moduleFace ({ 0, 0, layout::bayW, layout::bayH }); }
-Rc BayUnit::namePlate() const { const auto f = face(); return { f.getX() + 18.0f, f.getY() + 3.0f, f.getWidth() - 36.0f, 17.0f }; }
+Rc BayUnit::namePlate() const { const auto f = face(); return { f.getX() + 21.0f, f.getY() + 4.0f, f.getWidth() - 42.0f, 21.0f }; }
 
 void BayUnit::rebuild()
 {
     type = proc.slotType (slot);
     for (auto& k : keys) removeChildComponent (k.get());
     keys.clear();
-    if (mixKnob) removeChildComponent (mixKnob.get());
-    mixKnob.reset();
     if (type > 0)
     {
         KnobLook kl;
-        kl.r = 11.0f; kl.labelSize = 7.2f; kl.tagSize = 6.9f;
+        kl.r = 17.0f; kl.labelSize = 9.4f; kl.tagSize = 8.4f;
+        const auto f = face();
+        const float x0 = f.getX() + f.getWidth() * 0.27f, x1 = f.getX() + f.getWidth() * 0.73f;
         const auto& specs = moduleInfo (type).params;
         for (int k = 0; k < (int) specs.size() && keys.size() < 4; ++k)
             if (specs[(size_t) k].key)
             {
                 const int i = (int) keys.size();
                 keys.push_back (std::make_unique<ParamKnob> (proc, slotIndex (slot, SP0 + k), slot, k, kl));
-                keys.back()->placeAt ({ 35.0f + (float) (i % 2) * 62.0f, 42.0f + (float) (i / 2) * 57.0f });
+                keys.back()->placeAt ({ i % 2 == 0 ? x0 : x1, 62.0f + (float) (i / 2) * 76.0f });
                 addAndMakeVisible (*keys.back());
             }
-        KnobLook ml;
-        ml.r = 9.0f; ml.label = false; ml.valueTag = false;
-        mixKnob = std::make_unique<ParamKnob> (proc, slotIndex (slot, SMix), slot, kParamsPerSlot, ml);
-        mixKnob->setLabel ("Mix");
-        mixKnob->placeAt ({ face().getRight() - 21.0f, face().getBottom() - 16.0f });
-        addAndMakeVisible (*mixKnob);
     }
     power.setVisible (type > 0);
     repaint();
@@ -80,7 +76,6 @@ void BayUnit::tick()
 {
     if (proc.slotType (slot) != type) rebuild();
     for (auto& k : keys) k->sync();
-    if (mixKnob) mixKnob->sync();
     power.sync();
     const bool o = proc.paramReal (slotIndex (slot, SOn)) >= 0.5f;
     if (o != on) { on = o; repaint(); }
@@ -93,32 +88,31 @@ void BayUnit::paint (juce::Graphics& g)
     if (type <= 0)
     {
         const float cx = (float) getWidth() * 0.5f, cy = (float) getHeight() * 0.5f;
-        stencil (g, "BAY " + juce::String (slot + 1).paddedLeft ('0', 2), cx, cy - 13.0f, 11.0f, juce::Justification::centred, palette::ink, 1.0f, 0.12f);
-        stencil (g, "VACANT", cx, cy + 4.0f, 8.6f, juce::Justification::centred, palette::ink, 0.8f, 0.18f);
+        stencil (g, "BAY " + juce::String (slot + 1).paddedLeft ('0', 2), cx, cy - 16.0f, 13.5f, juce::Justification::centred, palette::ink, 1.0f, 0.12f);
+        stencil (g, "VACANT", cx, cy + 5.0f, 10.0f, juce::Justification::centred, palette::ink, 0.8f, 0.18f);
         g.setColour (palette::ink.withAlpha (0.55f));
-        g.drawLine (cx - 30.0f, cy + 16.0f, cx + 30.0f, cy + 16.0f, 0.8f);
-        g.fillEllipse (cx - 1.5f, cy + 14.5f, 3.0f, 3.0f);
-        stencil (g, "INSERT MODULE", cx, cy + 27.0f, 7.8f, juce::Justification::centred, palette::ink, 0.75f, 0.08f);
+        g.drawLine (cx - 36.0f, cy + 19.0f, cx + 36.0f, cy + 19.0f, 0.9f);
+        g.fillEllipse (cx - 1.7f, cy + 17.3f, 3.4f, 3.4f);
+        stencil (g, "INSERT MODULE", cx, cy + 33.0f, 9.2f, juce::Justification::centred, palette::ink, 0.75f, 0.08f);
         return;
     }
-    thumbscrew (g, { f.getX() + 9.0f, f.getY() + 11.0f });
-    thumbscrew (g, { f.getRight() - 9.0f, f.getY() + 11.0f });
+    thumbscrew (g, { f.getX() + 10.0f, f.getY() + 14.5f }, 5.0f);
+    thumbscrew (g, { f.getRight() - 10.0f, f.getY() + 14.5f }, 5.0f);
     const auto np = namePlate();
     softShadow (g, np, 2.0f, 3, 0.12f, 1.2f, 1.8f);
     g.setGradientFill (juce::ColourGradient (juce::Colour (0xff292926), 0, np.getY(), juce::Colour (0xff0d0d0d), 0, np.getBottom(), false));
     g.fillRoundedRectangle (np, 2.0f);
     g.setColour (juce::Colours::white.withAlpha (0.18f));
     g.drawLine (np.getX() + 2, np.getY() + 0.5f, np.getRight() - 2, np.getY() + 0.5f, 0.7f);
-    g.setFont (tagFont (8.6f));
+    g.setFont (tagFont (11.0f));
     g.setColour (selected ? palette::red.brighter (0.3f) : palette::tagText);
-    g.drawText (juce::String (slot + 1).paddedLeft ('0', 2), Rc (np.getX() + 4.0f, np.getY(), 16.0f, np.getHeight()), juce::Justification::centredLeft, false);
-    g.setFont (stencilFont (8.8f).withExtraKerningFactor (0.06f));
+    g.drawText (juce::String (slot + 1).paddedLeft ('0', 2), Rc (np.getX() + 6.0f, np.getY(), 20.0f, np.getHeight()), juce::Justification::centredLeft, false);
+    g.setFont (stencilFont (11.0f).withExtraKerningFactor (0.06f));
     g.setColour (palette::ink);
-    g.drawText (moduleInfo (type).shortName, Rc (np.getX() + 21.0f, np.getY(), np.getWidth() - 34.0f, np.getHeight()), juce::Justification::centredLeft, false);
-    jewel (g, { np.getRight() - 7.0f, np.getCentreY() }, 3.0f, juce::Colour (0xffff2e14), on);
-    stencil (g, "PWR", f.getX() + 23.0f, f.getBottom() - 15.0f, 7.0f, juce::Justification::left);
-    stencil (g, "MIX", f.getRight() - 35.0f, f.getBottom() - 16.0f, 7.0f, juce::Justification::right);
-    pullHandle (g, f.getCentreX() - 13.0f, f.getCentreX() + 7.0f, f.getBottom() - 7.0f);
+    g.drawFittedText (moduleInfo (type).shortName, Rc (np.getX() + 29.0f, np.getY(), np.getWidth() - 33.0f, np.getHeight()).toNearestInt(),
+                      juce::Justification::centredLeft, 1, 0.8f);
+    stencil (g, "PWR", f.getX() + 37.0f, f.getBottom() - 21.0f, 9.0f, juce::Justification::left, palette::ink, 1.0f, 0.06f);
+    pullHandle (g, f.getRight() - 62.0f, f.getRight() - 24.0f, f.getBottom() - 21.0f);
 }
 
 void BayUnit::paintOverChildren (juce::Graphics& g)
@@ -127,7 +121,7 @@ void BayUnit::paintOverChildren (juce::Graphics& g)
     if (type > 0 && ! on)
     {
         g.setColour (juce::Colour (0x40000000));
-        g.fillRoundedRectangle (f.withTrimmedTop (22.0f), 3.0f);
+        g.fillRoundedRectangle (f.withTrimmedTop (27.0f).withTrimmedBottom (40.0f), 3.0f);
     }
     if (selected || dragOver)
     {
@@ -224,7 +218,7 @@ SlotDetail::SlotDetail (HarshVoxProcessor& p) : proc (p)
         auto& b = sendButtons[(size_t) i];
         b.onClick = [this, i]
         {
-            const int sub = kMainSlots + i;
+            const int sub = kSendBase + i;
             auto* btn = &sendButtons[(size_t) i];
             if (proc.slotType (sub) == 0) { showModuleMenu (proc, sub, btn, [this, sub] { if (onSelectSlot) onSelectSlot (sub); }); return; }
             juce::PopupMenu m;
@@ -257,7 +251,7 @@ juce::String SlotDetail::title() const
 
 bool SlotDetail::showSends() const
 {
-    if (type != (int) ModuleType::Splitter || slot >= kMainSlots) return false;
+    if (type != (int) ModuleType::Splitter || isSendSlot (slot)) return false;
     for (int s = 0; s < slot; ++s)   // only the first splitter in the chain owns the sends
         if (proc.slotType (s) == (int) ModuleType::Splitter && proc.paramReal (slotIndex (s, SOn)) >= 0.5f) return false;
     return true;
@@ -325,7 +319,7 @@ void SlotDetail::rebuild()
     captureButton.placeAt (L (captureBtn));
     captureButton.setVisible (type == (int) ModuleType::FormantFreeze);
     backButton.setBounds (Rc (90.0f, 18.0f).withCentre (L ({ 960.0f, 500.0f })).toNearestInt());
-    backButton.setVisible (slot >= kMainSlots);
+    backButton.setVisible (isSendSlot (slot));
     for (int i = 0; i < 6; ++i)
     {
         const auto a = sendsArea.translated (-getX(), -getY());
@@ -349,7 +343,7 @@ void SlotDetail::tick()
     if (sendsShown)
         for (int i = 0; i < 6; ++i)
         {
-            const int t = proc.slotType (kMainSlots + i);
+            const int t = proc.slotType (kSendBase + i);
             if (t != sendTypes[(size_t) i])
             {
                 sendTypes[(size_t) i] = t;
@@ -435,7 +429,7 @@ void ModMatrixPanel::showTargetMenu (int m)
     for (int s = 0; s < kNumSlots; ++s)
     {
         const int t = proc.slotType (s);
-        if (t <= 0) continue;
+        if (t <= 0 || isRetiredSlot (s)) continue;
         menu.addSectionHeader ("S" + juce::String (slotLabel (s)) + "  " + moduleInfo (t).name);
         const auto& specs = moduleInfo (t).params;
         for (int k = 0; k < (int) specs.size(); ++k)

@@ -20,6 +20,8 @@ void bakelite (Graphics&, Pt c, float r, float value01, int flutes = 0, bool poi
 void toggle (Graphics&, Pt c, bool up, float size = 1.0f);
 void jewel (Graphics&, Pt c, float r, juce::Colour col, bool lit);
 void pushButton (Graphics&, Pt c, float r, juce::Colour cap, bool down);
+/** Illuminated push button: chrome bezel, translucent cap that glows `col` while lit. */
+void litButton (Graphics&, Pt c, float r, juce::Colour col, bool lit, bool down);
 void thumbscrew (Graphics&, Pt c, float r = 4.6f);
 void pullHandle (Graphics&, float x0, float x1, float y);
 
