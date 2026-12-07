@@ -153,9 +153,9 @@ PROGRAM LCD, plug-in module units with blanking plates over empty bays, and gree
   rebuilt only when the window scale changes or a bay is filled or emptied: about 75 ms at 1x and
   0.3 s at 2x, multi-threaded.
 - **Using it.**
-  - Click a vacant bay or turn the **MODULE** selector to fit a unit.
-  - Each unit shows its key controls and a lit **PWR** button; mix, output and the full parameter set
-    are in the selected-module section below the chain.
+  - Click a vacant bay to fit a unit.
+  - Each unit shows its key controls and a lit **PWR** button (the whole unit dims while it's off); mix,
+    output and the full parameter set are in the selected-module section below the chain.
   - Drag a unit's name plate to reorder; click the name plate to change the module.
   - The **MOD VIEW** switch shows the modulation matrix in the lower section.
   - Click the **PROGRAM** window for the preset menu: factory and user presets, load / save, reset to

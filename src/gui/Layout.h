@@ -45,17 +45,15 @@ inline const R chainArea { bayX0, bayY, (float) kBays * bayW + (float) (kBays - 
 inline R moduleFace (R b) { return { b.getX() + 3.0f, b.getY() + 2.0f, b.getWidth() - 9.0f, b.getHeight() - 9.0f }; }
 inline R blankPlate (R b) { return { b.getX() + 3.0f, b.getY() + 2.0f, b.getWidth() - 9.0f, b.getHeight() - 9.0f }; }
 
-// selected-module section: left plate (title, module selector, mix / output), right plate (parameters);
+// selected-module section: left plate (title, mix / output), right plate (parameters);
 // the mod matrix spans both
 inline const R detailLeftPlate { 12.0f, 483.0f, 314.0f, 151.0f };
 inline const R detailRightPlate { 330.0f, 483.0f, 878.0f, 151.0f };
 inline const R detailPlate { CL, 483.0f, CW, 151.0f };
 inline const P detailTag { 37.0f, 500.0f };
-inline const P moduleDial { 112.0f, 580.0f };
-constexpr float moduleDialR = 38.0f;
-inline const P detailMix { 214.0f, 560.0f }, detailOut { 284.0f, 560.0f };
-constexpr float detailBigR = 17.0f, detailKnobR = 14.0f;
-inline const P detailPower { 356.0f, 530.0f }, captureBtn { 356.0f, 590.0f };
+inline const P detailMix { 96.0f, 552.0f }, detailOut { 238.0f, 552.0f };
+constexpr float detailBigR = 27.0f, detailKnobR = 14.0f;
+inline const P captureBtn { 356.0f, 560.0f };
 constexpr float gridX0 = 412.0f, gridDX = 90.0f, gridRow0 = 520.0f, gridRow1 = 586.0f;
 inline const R sendsArea { 872.0f, 500.0f, 170.0f, 126.0f };
 inline const P classifier { 1128.0f, 505.0f };
@@ -76,7 +74,8 @@ inline std::vector<Ring> wornKnobs()
     std::vector<Ring> v;
     for (float x : masterKnobX) v.push_back ({ { x, knobRowY }, masterKnobR + 4.0f });
     v.push_back ({ seedDial, seedR * 0.8f });
-    v.push_back ({ moduleDial, moduleDialR * 0.7f });
+    v.push_back ({ detailMix, detailBigR * 0.8f });
+    v.push_back ({ detailOut, detailBigR * 0.8f });
     return v;
 }
 } // namespace hv::ui::layout

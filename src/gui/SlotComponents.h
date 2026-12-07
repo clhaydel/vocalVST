@@ -68,25 +68,15 @@ public:
     std::function<void (int)> onSelectSlot;
 
 private:
-    class ModuleDial final : public juce::Component
-    {
-    public:
-        explicit ModuleDial (SlotDetail& d) : owner (d) {}
-        void paint (juce::Graphics&) override;
-        void mouseDown (const juce::MouseEvent&) override;
-        SlotDetail& owner;
-    };
     void rebuild();
     bool showSends() const;
     juce::Point<float> L (juce::Point<float> p) const { return p - getPosition().toFloat(); }
     HarshVoxProcessor& proc;
     int slot = 0, type = -1;
     bool sendsShown = false;
-    ModuleDial dial { *this };
     std::vector<std::unique_ptr<ParamKnob>> knobs;
     std::vector<std::unique_ptr<ToggleSwitch>> switches;
     std::unique_ptr<ParamKnob> mixKnob, outKnob;
-    std::unique_ptr<ToggleSwitch> power;
     PushButton captureButton { palette::red, 8.0f, "CAPTURE" };
     TagButton backButton;
     std::array<TagButton, 6> sendButtons;

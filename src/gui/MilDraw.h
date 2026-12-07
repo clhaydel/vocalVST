@@ -23,7 +23,6 @@ void pushButton (Graphics&, Pt c, float r, juce::Colour cap, bool down);
 /** Illuminated push button: chrome bezel, translucent cap that glows `col` while lit. */
 void litButton (Graphics&, Pt c, float r, juce::Colour col, bool lit, bool down);
 void thumbscrew (Graphics&, Pt c, float r = 4.6f);
-void pullHandle (Graphics&, float x0, float x1, float y);
 
 /** Painted lettering, vertically centred on y. */
 void stencil (Graphics&, const juce::String& s, float x, float y, float size, juce::Justification j,

@@ -195,7 +195,7 @@ public:
     ProgramWindow program;
     PushButton prev { juce::Colour (0xffa9aeb6), layout::roundBtnR, "PREV" }, next { juce::Colour (0xffa9aeb6), layout::roundBtnR, "NEXT" },
                store { palette::red, layout::roundBtnR - 1.0f, "STORE" };
-    Lamp powerLamp { palette::amber, 10.0f, "POWER" };
+    Lamp powerLamp { palette::amberDeep, 10.0f, "POWER" };
     VuMeter vuIn, vuOut;
     std::vector<std::unique_ptr<ParamKnob>> globals;
     std::unique_ptr<ParamKnob> seed;

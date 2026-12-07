@@ -36,7 +36,7 @@ juce::String moduleAbbrev (int t)
 //==============================================================================
 static_assert (layout::kBays == kMainSlots);
 
-BayUnit::BayUnit (HarshVoxProcessor& p, int s) : slot (s), proc (p), power (p, slotIndex (s, SOn), palette::amber, 7.0f)
+BayUnit::BayUnit (HarshVoxProcessor& p, int s) : slot (s), proc (p), power (p, slotIndex (s, SOn), palette::amberDeep, 7.0f)
 {
     power.placeAt ({ face().getX() + 22.0f, face().getBottom() - 21.0f });
     power.setTooltip ("Module power");
@@ -112,7 +112,6 @@ void BayUnit::paint (juce::Graphics& g)
     g.drawFittedText (moduleInfo (type).shortName, Rc (np.getX() + 29.0f, np.getY(), np.getWidth() - 33.0f, np.getHeight()).toNearestInt(),
                       juce::Justification::centredLeft, 1, 0.8f);
     stencil (g, "PWR", f.getX() + 37.0f, f.getBottom() - 21.0f, 9.0f, juce::Justification::left, palette::ink, 1.0f, 0.06f);
-    pullHandle (g, f.getRight() - 62.0f, f.getRight() - 24.0f, f.getBottom() - 21.0f);
 }
 
 void BayUnit::paintOverChildren (juce::Graphics& g)
@@ -120,8 +119,13 @@ void BayUnit::paintOverChildren (juce::Graphics& g)
     const auto f = face();
     if (type > 0 && ! on)
     {
+        // dim the whole module face, leaving a hole over the power button so it stays readable
+        juce::Path p;
+        p.addRoundedRectangle (f, 3.0f);
+        p.addEllipse (Rc (34.0f, 34.0f).withCentre (power.getBounds().toFloat().getCentre()));
+        p.setUsingNonZeroWinding (false);
         g.setColour (juce::Colour (0x40000000));
-        g.fillRoundedRectangle (f.withTrimmedTop (27.0f).withTrimmedBottom (40.0f), 3.0f);
+        g.fillPath (p);
     }
     if (selected || dragOver)
     {
@@ -196,7 +200,6 @@ uint8_t ChainView::occupancy() const
 SlotDetail::SlotDetail (HarshVoxProcessor& p) : proc (p)
 {
     setInterceptsMouseClicks (false, true);
-    addAndMakeVisible (dial);
     captureButton.setTooltip ("Store the current vocal-tract shape as the Freeze target (saved with the session)");
     captureButton.onClick = [this]
     {
@@ -266,16 +269,13 @@ void SlotDetail::rebuild()
     knobs.clear(); switches.clear();
     if (mixKnob) removeChildComponent (mixKnob.get());
     if (outKnob) removeChildComponent (outKnob.get());
-    if (power) removeChildComponent (power.get());
-    mixKnob.reset(); outKnob.reset(); power.reset();
+    mixKnob.reset(); outKnob.reset();
     sendsShown = showSends();
 
-    dial.setBounds (Rc (2.0f * (moduleDialR + 20.0f), 2.0f * (moduleDialR + 20.0f) + 14.0f)
-                        .withCentre (L (moduleDial).translated (0.0f, -7.0f)).getSmallestIntegerContainer());
     if (type > 0)
     {
         KnobLook big;
-        big.r = detailBigR; big.numbers = true; big.labelSize = 8.6f; big.tagSize = 7.4f;
+        big.r = detailBigR; big.numbers = true; big.labelSize = 10.0f; big.tagSize = 8.4f;
         mixKnob = std::make_unique<ParamKnob> (proc, slotIndex (slot, SMix), slot, kParamsPerSlot, big);
         mixKnob->setLabel ("Mix");
         mixKnob->placeAt (L (detailMix));
@@ -284,10 +284,6 @@ void SlotDetail::rebuild()
         outKnob->placeAt (L (detailOut));
         addAndMakeVisible (*mixKnob);
         addAndMakeVisible (*outKnob);
-        power = std::make_unique<ToggleSwitch> (proc, slotIndex (slot, SOn), 0.6f);
-        power->setTexts ({}, {}, {});
-        power->placeAt (L (detailPower));
-        addAndMakeVisible (*power);
 
         const auto& specs = moduleInfo (type).params;
         const float dx = sendsShown ? 78.0f : gridDX;
@@ -339,7 +335,6 @@ void SlotDetail::tick()
     for (auto& k : switches) k->sync();
     if (mixKnob) mixKnob->sync();
     if (outKnob) outKnob->sync();
-    if (power) power->sync();
     if (sendsShown)
         for (int i = 0; i < 6; ++i)
         {
@@ -355,7 +350,6 @@ void SlotDetail::tick()
 void SlotDetail::paint (juce::Graphics& g)
 {
     using namespace layout;
-    if (type > 0) mil::stencil (g, "PWR", L (detailPower).x, L (detailPower).y - 25.0f, 8.6f, juce::Justification::centred);
     if (sendsShown)
     {
         const auto a = sendsArea.translated ((float) -getX(), (float) -getY());
@@ -365,20 +359,8 @@ void SlotDetail::paint (juce::Graphics& g)
             mil::stencil (g, names[p], a.getX(), a.getY() + 18.0f + (float) p * 38.0f, 7.6f, juce::Justification::left, palette::ink, 1.0f, 0.08f);
     }
     if (type <= 0)
-        mil::stencil (g, "TURN THE MODULE SELECTOR TO FIT A UNIT IN THIS BAY", L (vacantHint).x, L (vacantHint).y, 9.0f,
+        mil::stencil (g, "CLICK THE EMPTY BAY ABOVE TO FIT A MODULE", L (vacantHint).x, L (vacantHint).y, 9.0f,
                       juce::Justification::centred, palette::ink, 0.85f, 0.1f);
-}
-
-void SlotDetail::ModuleDial::paint (juce::Graphics& g)
-{
-    const Pt c ((float) getWidth() * 0.5f, (float) getHeight() * 0.5f + 7.0f);
-    mil::stencil (g, "MODULE", c.x, c.y - layout::moduleDialR - 14.0f, 9.0f, juce::Justification::centred, palette::ink, 1.0f, 0.06f);
-    mil::selectorDial (g, c, layout::moduleDialR, -(float) std::max (0, owner.type) / (float) kNumModuleTypes, kNumModuleTypes);
-}
-
-void SlotDetail::ModuleDial::mouseDown (const juce::MouseEvent&)
-{
-    showModuleMenu (owner.proc, owner.slot, this);
 }
 
 //==============================================================================

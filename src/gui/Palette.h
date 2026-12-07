@@ -13,6 +13,7 @@ inline const juce::Colour tagText  { 0xffe2e4e8 };   // value tags
 inline const juce::Colour silver   { 0xffd6d8dc };
 inline const juce::Colour red      { 0xffcc1f17 };
 inline const juce::Colour amber    { 0xffffa51a };
+inline const juce::Colour amberDeep { 0xffd2700a };   // power button / power lamp
 inline const juce::Colour green    { 0xff4cd964 };
 inline const juce::Colour phosphor { 0xff5cf08c };
 inline const juce::Colour black    { 0xff111214 };

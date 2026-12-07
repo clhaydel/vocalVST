@@ -296,26 +296,6 @@ void thumbscrew (Graphics& g, Pt c, float r)
     g.fillPath (slot, juce::AffineTransform::rotation (0.6f).translated (c));
 }
 
-void pullHandle (Graphics& g, float x0, float x1, float y)
-{
-    for (float px : { x0, x1 })
-    {
-        aoHalo (g, { px, y }, 3.5f, 0.35f);
-        g.setGradientFill (radial ({ px - 1.0f, y - 1.0f }, 3.2f, { { 0.0f, C (0.95f, 0.95f, 0.96f) }, { 1.0f, C (0.33f, 0.34f, 0.35f) } }));
-        fillCircle (g, { px, y }, 3.0f);
-    }
-    Path sh;
-    sh.startNewSubPath (x0 + 2.0f, y + 4.0f);
-    sh.lineTo (x1 + 2.0f, y + 4.0f);
-    g.setColour (C (0, 0, 0, 0.4f));
-    g.strokePath (sh, PathStrokeType (3.6f, PathStrokeType::curved, PathStrokeType::rounded));
-    Path bar;
-    bar.startNewSubPath (x0, y - 1.0f);
-    bar.lineTo (x1, y - 1.0f);
-    g.setGradientFill (linear ({ 0, y - 3.5f }, { 0, y + 1.5f }, { { 0.0f, C (0.98f, 0.98f, 0.99f) }, { 0.5f, C (0.68f, 0.69f, 0.70f) }, { 1.0f, C (0.28f, 0.29f, 0.30f) } }));
-    g.strokePath (bar, PathStrokeType (3.4f, PathStrokeType::curved, PathStrokeType::rounded));
-}
-
 void stencil (Graphics& g, const juce::String& s, float x, float y, float size, juce::Justification j, juce::Colour col, float alpha, float tracking)
 {
     auto f = stencilFont (size).withExtraKerningFactor (tracking);

@@ -12,6 +12,16 @@ binary, the version shown in the UI, saved state, and the name of the Windows zi
 line, add a section here, commit, and push a matching tag (`git tag v0.3.0 && git push origin v0.3.0`).
 CI refuses a tag that doesn't match the CMake version and uses this file's section as the release notes.
 
+## [0.6.0]
+
+### Changed
+- **Selected-module section**: the MODULE selector dial is gone (change a module by clicking its name
+  plate in the chain, or a send's button on the splitter). The power toggle is gone too; each bay's PWR
+  button is the one power control. MIX and OUTPUT are larger and fill the left plate.
+- **Bay units**: the pull handle is removed, and a switched-off unit now dims across its whole face,
+  name plate and bottom strip included (the PWR button stays readable).
+- The bay PWR buttons and the POWER lamp are a deeper amber.
+
 ## [0.5.0]
 
 ### Changed
