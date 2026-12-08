@@ -12,6 +12,25 @@ binary, the version shown in the UI, saved state, and the name of the Windows zi
 line, add a section here, commit, and push a matching tag (`git tag v0.3.0 && git push origin v0.3.0`).
 CI refuses a tag that doesn't match the CMake version and uses this file's section as the release notes.
 
+## [0.8.0]
+
+### Added
+- **Starved Fuzz module**: an under-powered, over-driven fuzz stage, the other reading of the
+  power-electronics reference.
+  - **Starve** lowers the "battery": small signals stop conducting (quiet input and decays sputter) and the
+    clipping ceiling drops.
+  - **Bias Drift** / **Recovery**: loud input charges a bias offset that pushes the stage off centre
+    (one-sided buzz, a thump, brief blocking after a loud hit) and bleeds away over 5-200 ms.
+  - Gain (on the bay with Starve, Bias Drift, Recovery); Hardness, Tone (2.5 kHz boost before the stage),
+    Sub Cut, React Amt / Thr in the selected-module section.
+  - Compared with Overload it is darker, spikier and more broken up; Overload is the denser, brighter wall.
+- **Dying Battery** factory preset (Starved Fuzz alone, at its defaults).
+
+### Fixed
+- **Overload turned background noise into a constant wall.** At 50+ dB of gain the room noise between
+  phrases clipped to full level. Overload now has a **Gate** (default -40 dB, keyed from the dry voice), so
+  the gaps go silent. Sessions saved with 0.7.0 load with the gate open (-80 dB) and sound as before.
+
 ## [0.7.0]
 
 ### Added

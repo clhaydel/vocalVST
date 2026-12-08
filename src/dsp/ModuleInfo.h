@@ -12,7 +12,7 @@ constexpr int kParamsPerSlot = 12;
 enum class ModuleType : int
 {
     Empty = 0, SourceDrive, PeriodDoubler, FryGate, FormantFreeze, Splitter, SyllableShuffle,
-    CuppedMic, ContactMic, ModalRattle, MembraneBuzz, CarrierVocoder, SalivaClicks, Mob, Overload,
+    CuppedMic, ContactMic, ModalRattle, MembraneBuzz, CarrierVocoder, SalivaClicks, Mob, Overload, StarvedFuzz,
     NumTypes
 };
 constexpr int kNumModuleTypes = (int) ModuleType::NumTypes;
@@ -233,6 +233,18 @@ inline const std::vector<ModuleInfo>& moduleCatalogue()
             { "Pres Freq", Map::Log, 800, 5000, 2600, "Hz" },
             { "Low Cut", Map::Log, 60, 1000, 400, "Hz" },
             { "Tone", Map::Log, 2000, 20000, 8000, "Hz" },
+            { "React Amt", Map::Linear, -1, 1, 0.3f, "" },
+            { "React Thr", Map::Linear, -60, 0, -30, "dB" },
+            { "Gate", Map::Linear, -80, -10, -40, "dB" },   // v0.8: -80 (sessions saved before it existed) = open
+        } },
+        { "Starved Fuzz", "STARVED", {
+            { "Gain", Map::Linear, 0, 60, 40, "dB", {}, true, true },
+            { "Starve", Map::Linear, 0, 100, 50, "%", {}, true },
+            { "Bias Drift", Map::Linear, 0, 100, 60, "%", {}, true },
+            { "Recovery", Map::Log, 5, 200, 40, "ms", {}, true },
+            { "Hardness", Map::Linear, 0, 100, 80, "%" },
+            { "Tone", Map::Linear, 0, 18, 9, "dB" },
+            { "Sub Cut", Map::Log, 5, 150, 30, "Hz" },
             { "React Amt", Map::Linear, -1, 1, 0.3f, "" },
             { "React Thr", Map::Linear, -60, 0, -30, "dB" },
         } },

@@ -247,3 +247,45 @@ TEST_CASE ("Overload: stacked stages push energy into the presence band", "[modu
     CHECK (three > one + 6.0);
     CHECK (three > 0.0);
 }
+
+TEST_CASE ("Starved Fuzz: starving the supply gates quiet input", "[modules][starved]")
+{
+    const double sr = 48000;
+    auto run = [&] (float starve)
+    {
+        ModuleRig rig (ModuleType::StarvedFuzz, sr);
+        rig.setParam ("Gain", 40); rig.setParam ("Bias Drift", 0); rig.setParam ("React Amt", 0);
+        rig.setParam ("Tone", 0); rig.setParam ("Starve", starve);
+        auto y = rig.run (sine ((int) sr, sr, 300.0, 0.003f));   // ~0.3 at the clipper input
+        REQUIRE (allFinite (y[0]));
+        return rms (y[0], (int) (0.5 * sr));
+    };
+    const float fed = run (0.0f), starved = run (100.0f);
+    INFO ("quiet sine out: fed " << fed << ", starved " << starved);
+    CHECK (fed > 0.05f);
+    CHECK (starved < 1.0e-4f);
+}
+
+TEST_CASE ("Starved Fuzz: bias drift blocks the stage after a loud burst, then recovers", "[modules][starved]")
+{
+    const double sr = 48000;
+    const int loudN = (int) (0.3 * sr), n = (int) (0.8 * sr);
+    Signal x = sine (n, sr, 220.0, 0.05f);
+    for (int i = 0; i < loudN; ++i) x[(size_t) i] *= 10.0f;   // 0.5 burst, then 0.05
+    auto run = [&] (float drift, int from, int to)
+    {
+        ModuleRig rig (ModuleType::StarvedFuzz, sr);
+        rig.setParam ("Gain", 40); rig.setParam ("Starve", 0); rig.setParam ("Recovery", 50);
+        rig.setParam ("React Amt", 0); rig.setParam ("Bias Drift", drift);
+        auto y = rig.run (x);
+        REQUIRE (allFinite (y[0]));
+        return rms (y[0], from, to);
+    };
+    const int a = loudN + (int) (0.01 * sr), b = loudN + (int) (0.04 * sr);   // just after the burst
+    const float free = run (0.0f, a, b), blocked = run (100.0f, a, b);
+    INFO ("after burst: no drift " << free << ", full drift " << blocked);
+    CHECK (blocked < 0.3f * free);
+    // half a second later the bias has bled away and the stage passes signal again
+    const int c = n - (int) (0.1 * sr);
+    CHECK (run (100.0f, c, n) > 0.7f * run (0.0f, c, n));
+}

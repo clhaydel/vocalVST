@@ -30,11 +30,12 @@ membranes. Little of it is plain clipping.
 | 4.11 | **Organic Carrier Vocoder** | Poisson stream of damped-sinusoid pings (Crackle / Gravel / Sizzle / Wet) shaped by the LPC tract or a 32-band filterbank; optional pitch lock. **Analyze: Local** follows the slot's own (processed) input instead of the dry voice |
 | 4.12 | **Saliva Clicks** | Envelope- and fricative-driven micro noise bursts filtered through the live tract. Outputs the clicks alone: Mix sets the voice/click balance |
 | 4.13 | **Mob** | 4–16 seeded PSOLA copies (delay, pitch, formant scale, pan, ±15-cent micro-jitter), each gated at its own threshold |
-| 4.14 | **Overload** | The voice itself (not its excitation) through 1–3 stacked clipper stages: low cut → presence peak → gain → soft-to-hard clipper with separate positive / negative ceilings (antiderivative anti-aliased). Re-clipping after each presence boost drives the buzz up into the 1.5–3.5 kHz band. No level compensation |
+| 4.14 | **Overload** | The voice itself (not its excitation) through 1–3 stacked clipper stages: low cut → presence peak → gain → soft-to-hard clipper with separate positive / negative ceilings (antiderivative anti-aliased). Re-clipping after each presence boost drives the buzz up into the 1.5–3.5 kHz band. No level compensation; a gate keyed from the dry voice silences the gaps between phrases |
+| 4.15 | **Starved Fuzz** | An under-powered fuzz stage: a dead zone (Starve) that stops small signals conducting, so quiet input sputters; a clipper whose ceiling drops as it's starved; and a bias offset that loud input charges up (Bias Drift) and that bleeds away over Recovery, shoving the stage off centre into one-sided buzz and brief blocking. Sub Cut sets how much of the resulting thump gets through |
 
 **Factory presets:** Init, Unintelligible Scream, Inhuman Growl, Industrial Hiss, Speaking Gravel, Riot, Gagged,
 Drainpipe, Feedback Throat, plus Oil Drum Sermon, Swallowed Tongue, Shuffled Tongues, Crackling Throat Fire,
-Lo-Fi Fizz Mouth and Power Electronics.
+Lo-Fi Fizz Mouth, Power Electronics and Dying Battery.
 
 ## Architecture
 
@@ -46,7 +47,7 @@ src/dsp/        headless DSP — depends only on juce::AudioBuffer (juce_audio_b
   Analysis.*      shared analysis engine + history rings + AnalysisFrame
   ModuleInfo.h    module catalogue: parameter specs, mapping, formatting
   VocalModule.h   the module interface (spec §5) + ModuleBase helpers
-  modules/        the 14 modules
+  modules/        the 15 modules
   Engine.*        slots, splitter sends, modulation, latency, global section, limiter
   Params.h        parameter layout shared by plugin and tests
 src/plugin/     AudioProcessor (APVTS, state, presets, slot reorder)

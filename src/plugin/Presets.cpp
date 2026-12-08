@@ -144,7 +144,12 @@ const Factory kFactory[] = {
     } },
     { "Power Electronics", [] (PresetBuilder& b) {
         b.slot (0, MT::Overload).set ("Gain", 54).set ("Hardness", 90).set ("Asymmetry", 80).set ("Presence", 12)
-            .set ("Stages", 3).set ("Pres Freq", 2600).set ("Low Cut", 400).set ("Tone", 8000).set ("React Amt", 0.3f).out (-2);
+            .set ("Stages", 3).set ("Pres Freq", 2600).set ("Low Cut", 400).set ("Tone", 8000).set ("React Amt", 0.3f).set ("Gate", -40).out (-2);
+    } },
+
+    { "Dying Battery", [] (PresetBuilder& b) {
+        b.slot (0, MT::StarvedFuzz).set ("Gain", 40).set ("Starve", 50).set ("Bias Drift", 60).set ("Recovery", 40)
+            .set ("Hardness", 80).set ("Tone", 9).set ("Sub Cut", 30).set ("React Amt", 0.3f).out (-2);
     } },
 };
 } // namespace
@@ -168,7 +173,7 @@ const char* typeEnumName (int t)
 {
     static const char* const n[] = { "Empty", "SourceDrive", "PeriodDoubler", "FryGate", "FormantFreeze", "Splitter",
                                       "SyllableShuffle", "CuppedMic", "ContactMic", "ModalRattle", "MembraneBuzz",
-                                      "CarrierVocoder", "SalivaClicks", "Mob", "Overload" };
+                                      "CarrierVocoder", "SalivaClicks", "Mob", "Overload", "StarvedFuzz" };
     return n[std::clamp (t, 0, kNumModuleTypes - 1)];
 }
 

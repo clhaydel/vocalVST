@@ -22,6 +22,7 @@ std::unique_ptr<VocalModule> createModule (ModuleType type)
         case ModuleType::SalivaClicks:    return makeSalivaClicks();
         case ModuleType::Mob:             return makeMob();
         case ModuleType::Overload:        return makeOverload();
+        case ModuleType::StarvedFuzz:     return makeStarvedFuzz();
         default:                          return nullptr;
     }
 }
