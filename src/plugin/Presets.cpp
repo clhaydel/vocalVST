@@ -142,6 +142,10 @@ const Factory kFactory[] = {
         b.slot (0, MT::SourceDrive).set ("Drive", 40).set ("Asymmetry", 0.0f).set ("Rectify", 60).set ("Formant", 25);
         b.slot (1, MT::MembraneBuzz).set ("Tension", 0.9f).set ("Buzz Tone", 4200).set ("Buzz Level", 6).out (1);
     } },
+    { "Power Electronics", [] (PresetBuilder& b) {
+        b.slot (0, MT::Overload).set ("Gain", 54).set ("Hardness", 90).set ("Asymmetry", 80).set ("Presence", 12)
+            .set ("Stages", 3).set ("Pres Freq", 2600).set ("Low Cut", 400).set ("Tone", 8000).set ("React Amt", 0.3f).out (-2);
+    } },
 };
 } // namespace
 
@@ -164,7 +168,7 @@ const char* typeEnumName (int t)
 {
     static const char* const n[] = { "Empty", "SourceDrive", "PeriodDoubler", "FryGate", "FormantFreeze", "Splitter",
                                       "SyllableShuffle", "CuppedMic", "ContactMic", "ModalRattle", "MembraneBuzz",
-                                      "CarrierVocoder", "SalivaClicks", "Mob" };
+                                      "CarrierVocoder", "SalivaClicks", "Mob", "Overload" };
     return n[std::clamp (t, 0, kNumModuleTypes - 1)];
 }
 

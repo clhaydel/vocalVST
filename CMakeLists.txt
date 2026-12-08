@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(HarshVox VERSION 0.6.0 LANGUAGES C CXX)   # bump per release; see CHANGELOG.md
+project(HarshVox VERSION 0.7.0 LANGUAGES C CXX)   # bump per release; see CHANGELOG.md
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -25,6 +25,7 @@ set(HV_DSP_SOURCES
     src/dsp/modules/LpcModules.cpp
     src/dsp/modules/PitchModules.cpp
     src/dsp/modules/PhysicalModules.cpp
+    src/dsp/modules/OverloadModule.cpp
     src/dsp/modules/SegmentModules.cpp
     src/dsp/modules/CrowdModules.cpp)
 

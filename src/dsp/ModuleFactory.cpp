@@ -21,6 +21,7 @@ std::unique_ptr<VocalModule> createModule (ModuleType type)
         case ModuleType::CarrierVocoder:  return makeCarrierVocoder();
         case ModuleType::SalivaClicks:    return makeSalivaClicks();
         case ModuleType::Mob:             return makeMob();
+        case ModuleType::Overload:        return makeOverload();
         default:                          return nullptr;
     }
 }

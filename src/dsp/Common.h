@@ -161,6 +161,12 @@ struct Biquad
         const double w = 2.0 * kPiD * clampFreq (f, sr) / sr, c = std::cos (w), a = std::sin (w) / (2.0 * q);
         set ((1 - c) / 2, 1 - c, (1 - c) / 2, 1 + a, -2 * c, 1 - a);
     }
+    /** First-order (6 dB/oct) high-pass, like a coupling capacitor. */
+    void highpass1 (double sr, double f)
+    {
+        const double K = std::tan (kPiD * clampFreq (f, sr) / sr);
+        set (1, -1, 0, 1 + K, K - 1, 0);
+    }
     void highpass (double sr, double f, double q = 0.70710678)
     {
         const double w = 2.0 * kPiD * clampFreq (f, sr) / sr, c = std::cos (w), a = std::sin (w) / (2.0 * q);

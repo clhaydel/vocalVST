@@ -12,6 +12,19 @@ binary, the version shown in the UI, saved state, and the name of the Windows zi
 line, add a section here, commit, and push a matching tag (`git tag v0.3.0 && git push origin v0.3.0`).
 CI refuses a tag that doesn't match the CMake version and uses this file's section as the release notes.
 
+## [0.7.0]
+
+### Added
+- **Overload module**: the voice slammed through up to three stacked, lopsided clipper stages, each with a
+  low cut and a presence boost in front of it. Built to match the harsh, square-wave vocal wall in a
+  power-electronics reference: with the defaults, its tone balance on a spoken test voice lands within about
+  2 dB of that recording in the 1.5-3.5 kHz, 5-8 kHz and 10-15 kHz bands.
+  - Controls: Gain, Hardness, Asymmetry, Presence (on the bay); Stages, Pres Freq, Low Cut, Tone,
+    React Amt / Thr (in the selected-module section).
+  - Nothing matches its output level to the input, so louder screaming stays a solid wall at the ceiling.
+  - Clipping keeps a sung note's pitch. For a pitchless scream, put Fry Gate or Period Doubler in front.
+- **Power Electronics** factory preset (Overload alone, at its defaults).
+
 ## [0.6.0]
 
 ### Changed

@@ -187,3 +187,63 @@ TEST_CASE ("Formant Mirror targets stay in the speech band", "[modules][formant]
     }
     juce::ignoreUnused (sr);
 }
+
+namespace
+{
+/** Amplitude of the component at `freq` (single-bin DFT over the whole signal from `from`). */
+double toneAmp (const Signal& s, double sr, double freq, int from)
+{
+    double re = 0.0, im = 0.0;
+    for (size_t i = (size_t) from; i < s.size(); ++i)
+    {
+        const double w = 2.0 * kPiD * freq * (double) i / sr;
+        re += s[i] * std::cos (w); im += s[i] * std::sin (w);
+    }
+    return 2.0 * std::sqrt (re * re + im * im) / (double) (s.size() - (size_t) from);
+}
+double bandPower (const Signal& s, double sr, double lo, double hi, int from)
+{
+    double p = 0.0;
+    for (double f = lo; f < hi; f += 25.0) { const double a = toneAmp (s, sr, f, from); p += a * a; }
+    return p;
+}
+}
+
+TEST_CASE ("Overload: asymmetry clips one side only (even harmonics)", "[modules][overload]")
+{
+    const double sr = 48000;
+    auto run = [&] (float asym)
+    {
+        ModuleRig rig (ModuleType::Overload, sr);
+        rig.setParam ("Gain", 0); rig.setParam ("Stages", 1); rig.setParam ("Hardness", 100);
+        rig.setParam ("Presence", 0); rig.setParam ("Low Cut", 60); rig.setParam ("Tone", 20000);
+        rig.setParam ("React Amt", 0); rig.setParam ("Asymmetry", asym);
+        auto y = rig.run (sine ((int) sr, sr, 400.0, 0.8f));
+        REQUIRE (allFinite (y[0]));
+        return toneAmp (y[0], sr, 800.0, (int) (0.5 * sr)) / toneAmp (y[0], sr, 400.0, (int) (0.5 * sr));
+    };
+    const double symH2 = run (0.0f), asymH2 = run (100.0f);
+    INFO ("2nd harmonic / fundamental: symmetric " << symH2 << ", asymmetric " << asymH2);
+    CHECK (symH2 < 0.01);
+    CHECK (asymH2 > 0.2);
+}
+
+TEST_CASE ("Overload: stacked stages push energy into the presence band", "[modules][overload]")
+{
+    std::vector<Signal> in; double sr = 0;
+    REQUIRE (readWav (juce::File (juce::String (HV_SOURCE_DIR) + "/test_vocals/cmu_spoken_bdl.wav"), in, sr));
+    Signal x (in[0].begin(), in[0].begin() + (long) (1.5 * sr));
+    auto tilt = [&] (float stages)
+    {
+        ModuleRig rig (ModuleType::Overload, sr);
+        rig.setParam ("Stages", stages);
+        auto y = rig.run (x);
+        REQUIRE (allFinite (y[0]));
+        REQUIRE (peakAbs (y[0]) < 1.0f);
+        return 10.0 * std::log10 ((bandPower (y[0], sr, 1500, 3500, 0) / 80.0) / (bandPower (y[0], sr, 200, 1000, 0) / 32.0));   // mean power per bin
+    };
+    const double one = tilt (1), three = tilt (3);
+    INFO ("1.5-3.5 kHz vs 200-1000 Hz: 1 stage " << one << " dB, 3 stages " << three << " dB");
+    CHECK (three > one + 6.0);
+    CHECK (three > 0.0);
+}

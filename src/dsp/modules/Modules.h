@@ -16,6 +16,7 @@ std::unique_ptr<VocalModule> makeSplitter();
 std::unique_ptr<VocalModule> makeSyllableShuffle();
 std::unique_ptr<VocalModule> makeMob();
 std::unique_ptr<VocalModule> makeCarrierVocoder();
+std::unique_ptr<VocalModule> makeOverload();
 
 /** The splitter can expose its three paths separately so the engine can run sub-chains on them. */
 struct SplitterPaths

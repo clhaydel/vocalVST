@@ -30,10 +30,11 @@ membranes. Little of it is plain clipping.
 | 4.11 | **Organic Carrier Vocoder** | Poisson stream of damped-sinusoid pings (Crackle / Gravel / Sizzle / Wet) shaped by the LPC tract or a 32-band filterbank; optional pitch lock. **Analyze: Local** follows the slot's own (processed) input instead of the dry voice |
 | 4.12 | **Saliva Clicks** | Envelope- and fricative-driven micro noise bursts filtered through the live tract. Outputs the clicks alone: Mix sets the voice/click balance |
 | 4.13 | **Mob** | 4–16 seeded PSOLA copies (delay, pitch, formant scale, pan, ±15-cent micro-jitter), each gated at its own threshold |
+| 4.14 | **Overload** | The voice itself (not its excitation) through 1–3 stacked clipper stages: low cut → presence peak → gain → soft-to-hard clipper with separate positive / negative ceilings (antiderivative anti-aliased). Re-clipping after each presence boost drives the buzz up into the 1.5–3.5 kHz band. No level compensation |
 
 **Factory presets:** Init, Unintelligible Scream, Inhuman Growl, Industrial Hiss, Speaking Gravel, Riot, Gagged,
-Drainpipe, Feedback Throat, plus Oil Drum Sermon, Swallowed Tongue, Shuffled Tongues, Crackling Throat Fire and
-Lo-Fi Fizz Mouth.
+Drainpipe, Feedback Throat, plus Oil Drum Sermon, Swallowed Tongue, Shuffled Tongues, Crackling Throat Fire,
+Lo-Fi Fizz Mouth and Power Electronics.
 
 ## Architecture
 
@@ -45,7 +46,7 @@ src/dsp/        headless DSP — depends only on juce::AudioBuffer (juce_audio_b
   Analysis.*      shared analysis engine + history rings + AnalysisFrame
   ModuleInfo.h    module catalogue: parameter specs, mapping, formatting
   VocalModule.h   the module interface (spec §5) + ModuleBase helpers
-  modules/        the 13 modules
+  modules/        the 14 modules
   Engine.*        slots, splitter sends, modulation, latency, global section, limiter
   Params.h        parameter layout shared by plugin and tests
 src/plugin/     AudioProcessor (APVTS, state, presets, slot reorder)

@@ -29,7 +29,7 @@ void showModuleMenu (HarshVoxProcessor& p, int slot, juce::Component* target, st
 
 juce::String moduleAbbrev (int t)
 {
-    static const char* const a[] = { "---", "DRV", "GRL", "FRY", "FRM", "SPL", "SYL", "CUP", "CNT", "RTL", "KZO", "CAR", "SAL", "MOB" };
+    static const char* const a[] = { "---", "DRV", "GRL", "FRY", "FRM", "SPL", "SYL", "CUP", "CNT", "RTL", "KZO", "CAR", "SAL", "MOB", "OVL" };
     return a[std::clamp (t, 0, (int) std::size (a) - 1)];
 }
 

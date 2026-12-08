@@ -12,7 +12,7 @@ constexpr int kParamsPerSlot = 12;
 enum class ModuleType : int
 {
     Empty = 0, SourceDrive, PeriodDoubler, FryGate, FormantFreeze, Splitter, SyllableShuffle,
-    CuppedMic, ContactMic, ModalRattle, MembraneBuzz, CarrierVocoder, SalivaClicks, Mob,
+    CuppedMic, ContactMic, ModalRattle, MembraneBuzz, CarrierVocoder, SalivaClicks, Mob, Overload,
     NumTypes
 };
 constexpr int kNumModuleTypes = (int) ModuleType::NumTypes;
@@ -224,6 +224,18 @@ inline const std::vector<ModuleInfo>& moduleCatalogue()
             { "Seed", Map::Int, 0, 999, 1, "" },
             { "Pitch Range", Map::Linear, 1, 7, 4, "st", {}, true },
         }, true },
+        { "Overload", "OVERLOAD", {
+            { "Gain", Map::Linear, 0, 72, 54, "dB", {}, true, true },
+            { "Hardness", Map::Linear, 0, 100, 90, "%", {}, true },
+            { "Asymmetry", Map::Linear, 0, 100, 80, "%", {}, true },
+            { "Presence", Map::Linear, 0, 24, 12, "dB", {}, true },
+            { "Stages", Map::Int, 1, 3, 3, "" },
+            { "Pres Freq", Map::Log, 800, 5000, 2600, "Hz" },
+            { "Low Cut", Map::Log, 60, 1000, 400, "Hz" },
+            { "Tone", Map::Log, 2000, 20000, 8000, "Hz" },
+            { "React Amt", Map::Linear, -1, 1, 0.3f, "" },
+            { "React Thr", Map::Linear, -60, 0, -30, "dB" },
+        } },
     };
     return cat;
 }
