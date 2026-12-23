@@ -32,10 +32,11 @@ membranes. Little of it is plain clipping.
 | 4.13 | **Mob** | 4–16 seeded PSOLA copies (delay, pitch, formant scale, pan, ±15-cent micro-jitter), each gated at its own threshold |
 | 4.14 | **Overload** | The voice itself (not its excitation) through 1–3 stacked clipper stages: low cut → presence peak → gain → soft-to-hard clipper with separate positive / negative ceilings (antiderivative anti-aliased). Re-clipping after each presence boost drives the buzz up into the 1.5–3.5 kHz band. No level compensation; a gate keyed from the dry voice silences the gaps between phrases |
 | 4.15 | **Starved Fuzz** | An under-powered fuzz stage: a dead zone (Starve) that stops small signals conducting, so quiet input sputters; a clipper whose ceiling drops as it's starved; and a bias offset that loud input charges up (Bias Drift) and that bleeds away over Recovery, shoving the stage off centre into one-sided buzz and brief blocking. Sub Cut sets how much of the resulting thump gets through |
+| 4.16 | **Threshold Gate** | Passes the voice only while it's loud enough; otherwise turns it down by Range (a faint trace, or silence at -80 dB). Threshold with Hysteresis, Attack, Hold and Release. **Detect: Dry** follows the dry voice, **Local** this slot's own input. **Snippet** mode passes one fixed-length slice per onset (roughly one per syllable); **Chance** lets each opening through with a seeded probability |
 
 **Factory presets:** Init, Unintelligible Scream, Inhuman Growl, Industrial Hiss, Speaking Gravel, Riot, Gagged,
 Drainpipe, Feedback Throat, plus Oil Drum Sermon, Swallowed Tongue, Shuffled Tongues, Crackling Throat Fire,
-Lo-Fi Fizz Mouth, Power Electronics and Dying Battery.
+Lo-Fi Fizz Mouth, Power Electronics, Dying Battery and Cut-Up Throat.
 
 ## Architecture
 
@@ -47,7 +48,7 @@ src/dsp/        headless DSP — depends only on juce::AudioBuffer (juce_audio_b
   Analysis.*      shared analysis engine + history rings + AnalysisFrame
   ModuleInfo.h    module catalogue: parameter specs, mapping, formatting
   VocalModule.h   the module interface (spec §5) + ModuleBase helpers
-  modules/        the 15 modules
+  modules/        the 16 modules
   Engine.*        slots, splitter sends, modulation, latency, global section, limiter
   Params.h        parameter layout shared by plugin and tests
 src/plugin/     AudioProcessor (APVTS, state, presets, slot reorder)

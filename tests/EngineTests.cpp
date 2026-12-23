@@ -341,3 +341,26 @@ TEST_CASE ("Carrier Vocoder Analyze: Local follows the upstream module, Dry foll
     INFO ("HF share dry " << dry << " local " << local);
     REQUIRE (local < 0.5 * dry);
 }
+
+TEST_CASE ("Threshold Gate in the plugin opens on a real voice (Dry detect, Gate, Snippet, Chance)", "[engine][gate]")
+{
+    std::vector<Signal> in; double sr = 0;
+    REQUIRE (readWav (juce::File (juce::String (HV_SOURCE_DIR) + "/test_vocals/cmu_spoken_bdl.wav"), in, sr));
+    Signal x (in[0].begin(), in[0].begin() + (long) (3.0 * sr));
+    auto ratio = [&] (int mode, float chance)
+    {
+        HarshVoxProcessor p;
+        PresetBuilder b (p);
+        b.slot (0, ModuleType::ThresholdGate).set ("Detect", 0).set ("Threshold", -28).set ("Range", -80)
+            .set ("Mode", (float) mode).set ("Snippet", 80).set ("Chance", chance);
+        auto y = renderProc (p, x, sr);
+        return rms (y[0]) / rms (x);
+    };
+    const float gate = ratio (0, 100), snip = ratio (1, 100), some = ratio (1, 70);
+    INFO ("output / input rms: gate " << gate << ", snippet " << snip << ", snippet at 70% chance " << some);
+    CHECK (gate > 0.5f);
+    CHECK (snip > 0.3f);    // a slice per syllable, not one per phrase
+    CHECK (snip < gate);
+    CHECK (some > 0.1f);
+    CHECK (some < snip);
+}

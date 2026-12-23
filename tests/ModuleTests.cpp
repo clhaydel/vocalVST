@@ -289,3 +289,63 @@ TEST_CASE ("Starved Fuzz: bias drift blocks the stage after a loud burst, then r
     const int c = n - (int) (0.1 * sr);
     CHECK (run (100.0f, c, n) > 0.7f * run (0.0f, c, n));
 }
+
+namespace
+{
+/** -50 dBFS sine for 0.5 s, then a -10 dBFS sine for 0.5 s. */
+Signal quietThenLoud (double sr)
+{
+    Signal x = sine ((int) sr, sr, 300.0, 0.0032f);
+    for (size_t i = (size_t) (0.5 * sr); i < x.size(); ++i) x[i] *= 100.0f;
+    return x;
+}
+std::vector<Signal> runGate (double sr, const Signal& x, std::initializer_list<std::pair<const char*, float>> ps)
+{
+    ModuleRig rig (ModuleType::ThresholdGate, sr);
+    rig.setParam ("Detect", 1);   // Local: gate on the test signal itself
+    rig.setParam ("Threshold", -30);
+    for (const auto& [k, v] : ps) rig.setParam (k, v);
+    auto y = rig.run (x);
+    REQUIRE (allFinite (y[0]));
+    return y;
+}
+}
+
+TEST_CASE ("Threshold Gate: quiet input sits at Range, loud input passes", "[modules][gate]")
+{
+    const double sr = 48000;
+    const auto x = quietThenLoud (sr);
+    const int q0 = (int) (0.1 * sr), q1 = (int) (0.45 * sr), l0 = (int) (0.6 * sr);
+    auto y = runGate (sr, x, { { "Range", -40 } });
+    const float quiet = rms (y[0], q0, q1) / rms (x, q0, q1), loud = rms (y[0], l0) / rms (x, l0);
+    INFO ("quiet gain " << quiet << ", loud gain " << loud);
+    CHECK (quiet == Catch::Approx (0.01f).margin (0.002f));   // -40 dB faint trace
+    CHECK (loud > 0.98f);
+    auto z = runGate (sr, x, { { "Range", -80 } });          // -80 dB = true silence
+    CHECK (peakAbs (Signal (z[0].begin() + q0, z[0].begin() + q1)) == 0.0f);
+}
+
+TEST_CASE ("Threshold Gate: Snippet passes one slice per crossing; Chance 0 passes nothing", "[modules][gate]")
+{
+    const double sr = 48000;
+    const auto x = quietThenLoud (sr);
+    const int on = (int) (0.5 * sr);
+    auto y = runGate (sr, x, { { "Range", -80 }, { "Mode", 1 }, { "Snippet", 100 }, { "Release", 5 } });
+    CHECK (rms (y[0], on + (int) (0.01 * sr), on + (int) (0.09 * sr)) > 0.15f);   // inside the 100 ms slice
+    CHECK (peakAbs (y[0], on + (int) (0.2 * sr)) < 1.0e-4f);                   // spent: silent though still loud
+    auto z = runGate (sr, x, { { "Range", -80 }, { "Chance", 0 } });
+    CHECK (peakAbs (z[0]) < 1.0e-4f);
+}
+
+TEST_CASE ("Threshold Gate: Dry detection opens on a real voice", "[modules][gate]")
+{
+    std::vector<Signal> in; double sr = 0;
+    REQUIRE (readWav (juce::File (juce::String (HV_SOURCE_DIR) + "/test_vocals/cmu_spoken_bdl.wav"), in, sr));
+    Signal x (in[0].begin(), in[0].begin() + (long) (3.0 * sr));
+    ModuleRig rig (ModuleType::ThresholdGate, sr);
+    rig.setParam ("Detect", 0); rig.setParam ("Threshold", -28); rig.setParam ("Range", -80);
+    auto y = rig.run (x);
+    const float ratio = rms (y[0]) / rms (x);
+    INFO ("output / input rms " << ratio << ", input rms dB " << 20.0f * std::log10 (rms (x)));
+    CHECK (ratio > 0.5f);
+}

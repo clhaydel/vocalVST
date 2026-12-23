@@ -151,6 +151,12 @@ const Factory kFactory[] = {
         b.slot (0, MT::StarvedFuzz).set ("Gain", 40).set ("Starve", 50).set ("Bias Drift", 60).set ("Recovery", 40)
             .set ("Hardness", 80).set ("Tone", 9).set ("Sub Cut", 30).set ("React Amt", 0.3f).out (-2);
     } },
+
+    { "Cut-Up Throat", [] (PresetBuilder& b) {
+        b.slot (0, MT::Overload).set ("Gain", 50).set ("Stages", 2).set ("Gate", -40).out (-2);
+        b.slot (1, MT::ThresholdGate).set ("Threshold", -28).set ("Range", -40).set ("Hysteresis", 4).set ("Attack", 0.5f)
+            .set ("Detect", 0).set ("Mode", 1).set ("Snippet", 90).set ("Chance", 70);
+    } },
 };
 } // namespace
 
@@ -173,7 +179,7 @@ const char* typeEnumName (int t)
 {
     static const char* const n[] = { "Empty", "SourceDrive", "PeriodDoubler", "FryGate", "FormantFreeze", "Splitter",
                                       "SyllableShuffle", "CuppedMic", "ContactMic", "ModalRattle", "MembraneBuzz",
-                                      "CarrierVocoder", "SalivaClicks", "Mob", "Overload", "StarvedFuzz" };
+                                      "CarrierVocoder", "SalivaClicks", "Mob", "Overload", "StarvedFuzz", "ThresholdGate" };
     return n[std::clamp (t, 0, kNumModuleTypes - 1)];
 }
 

@@ -12,7 +12,7 @@ constexpr int kParamsPerSlot = 12;
 enum class ModuleType : int
 {
     Empty = 0, SourceDrive, PeriodDoubler, FryGate, FormantFreeze, Splitter, SyllableShuffle,
-    CuppedMic, ContactMic, ModalRattle, MembraneBuzz, CarrierVocoder, SalivaClicks, Mob, Overload, StarvedFuzz,
+    CuppedMic, ContactMic, ModalRattle, MembraneBuzz, CarrierVocoder, SalivaClicks, Mob, Overload, StarvedFuzz, ThresholdGate,
     NumTypes
 };
 constexpr int kNumModuleTypes = (int) ModuleType::NumTypes;
@@ -247,6 +247,18 @@ inline const std::vector<ModuleInfo>& moduleCatalogue()
             { "Sub Cut", Map::Log, 5, 150, 30, "Hz" },
             { "React Amt", Map::Linear, -1, 1, 0.3f, "" },
             { "React Thr", Map::Linear, -60, 0, -30, "dB" },
+        } },
+        { "Threshold Gate", "GATE", {
+            { "Threshold", Map::Linear, -80, 0, -30, "dB", {}, true },
+            { "Hold", Map::Log, 1, 500, 40, "ms", {}, true },
+            { "Release", Map::Log, 1, 500, 60, "ms", {}, true },
+            { "Range", Map::Linear, -80, 0, -40, "dB", {}, true },   // -80 = silence
+            { "Hysteresis", Map::Linear, 0, 12, 4, "dB" },
+            { "Attack", Map::Log, 0.1f, 10, 1, "ms" },
+            { "Detect", Map::Choice, 0, 1, 0, "", { "Dry", "Local" } },
+            { "Mode", Map::Choice, 0, 1, 0, "", { "Gate", "Snippet" } },
+            { "Snippet", Map::Log, 10, 500, 80, "ms" },
+            { "Chance", Map::Linear, 0, 100, 100, "%" },
         } },
     };
     return cat;

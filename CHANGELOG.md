@@ -12,6 +12,23 @@ binary, the version shown in the UI, saved state, and the name of the Windows zi
 line, add a section here, commit, and push a matching tag (`git tag v0.3.0 && git push origin v0.3.0`).
 CI refuses a tag that doesn't match the CMake version and uses this file's section as the release notes.
 
+## [0.9.0]
+
+### Added
+- **Threshold Gate module**: passes the voice only while it reaches the threshold; below it you hear
+  silence or a faint trace.
+  - **Threshold**, **Hold**, **Release** and **Range** on the bay (Range defaults to -40 dB, a faint trace;
+    -80 dB is true silence). **Hysteresis**, **Attack**, **Detect**, **Mode**, **Snippet** and **Chance**
+    in the selected-module section.
+  - **Detect: Dry** opens on the dry voice wherever the gate sits in the chain; **Local** opens on this
+    slot's own input, i.e. on what the bays before it did.
+  - **Mode: Snippet** passes one fixed-length slice (10-500 ms) per onset: after a slice it re-arms when
+    the level dips Hysteresis dB below its recent peak, so you get about a slice per syllable even in
+    connected speech that never falls below the threshold.
+  - **Chance** lets each opening (a phrase in Gate mode, a slice in Snippet mode) through with a probability
+    set by the plugin's Seed, so renders repeat.
+- **Cut-Up Throat** factory preset: Overload into the gate in Snippet mode at 70% chance.
+
 ## [0.8.0]
 
 ### Added

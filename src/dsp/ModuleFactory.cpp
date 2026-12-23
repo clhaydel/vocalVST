@@ -23,6 +23,7 @@ std::unique_ptr<VocalModule> createModule (ModuleType type)
         case ModuleType::Mob:             return makeMob();
         case ModuleType::Overload:        return makeOverload();
         case ModuleType::StarvedFuzz:     return makeStarvedFuzz();
+        case ModuleType::ThresholdGate:   return makeThresholdGate();
         default:                          return nullptr;
     }
 }
